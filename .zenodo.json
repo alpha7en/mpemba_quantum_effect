@@ -1,0 +1,39 @@
+{
+  "title": "mpemba_quantum_effect: dissipative single-photon dynamics, quantum Mpemba effect, and classical-limit analysis on disordered lattices",
+  "version": "1.0.0",
+  "upload_type": "software",
+  "license": "mit",
+  "creators": [
+    {
+      "name": "Chuklanov, Pavel E.",
+      "affiliation": "Moscow Institute of Physics and Technology, Dolgoprudny, Russia"
+    },
+    {
+      "name": "Less, M. A.",
+      "affiliation": "Moscow Institute of Physics and Technology, Dolgoprudny, Russia"
+    },
+    {
+      "name": "Zakharenko, P. V.",
+      "affiliation": "ITMO University, Saint Petersburg, Russia"
+    },
+    {
+      "name": "Zaitsev, D. E.",
+      "affiliation": "Moscow Institute of Physics and Technology, Dolgoprudny, Russia"
+    },
+    {
+      "name": "Alodjants, A. P.",
+      "affiliation": "ITMO University, Saint Petersburg, Russia"
+    }
+  ],
+  "description": "Simulation library (qdyn_research), symbolic verification suite (SymPy), precomputed benchmark datasets, and publication figure scripts accompanying the paper \"Quantum Mpemba Effect in Disordered Lattices\" (Secs. 1-10 and Appendix A). Covers single-photon dephased Lindblad dynamics on regular and Watts-Strogatz-rewired 2D lattices, Liouvillian slow-mode localization and excitability maps, deterministic Mpemba state engineering, exact phase-noisy classical waveguide isomorphism, and strong-dephasing classical Markov diffusion benchmarks.",
+  "keywords": [
+    "quantum Mpemba effect",
+    "open quantum systems",
+    "Lindblad master equation",
+    "disordered lattices",
+    "quantum walks",
+    "photonic waveguide arrays",
+    "classical Markov limit",
+    "Liouvillian spectrum"
+  ]
+}

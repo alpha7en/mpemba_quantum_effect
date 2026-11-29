@@ -16,7 +16,10 @@ ensure_src_on_path()
 
 from qdyn_research.liouvillian import build_liouvillian_dense
 from qdyn_research.spectral import analyze_liouvillian_modes_dense
-from qdyn_research.topology import generate_grid_tau, generate_rewired_grid_tau
+from qdyn_research.topology import (
+    generate_grid_tau,
+    generate_rewired_grid_tau_guaranteed_connectivity,
+)
 from qdyn_research.plot_style import apply_style, save_pdf, WIDTH_THIRD
 
 FIG_DIR = Path(__file__).resolve().parent.parent / "paper" / "figures"
@@ -35,7 +38,11 @@ def compute():
     """One dense Liouvillian eig per disorder level; keep the 200 slowest eigenvalues + tau."""
     taus, lams = [], []
     for p in P_VALUES:
-        tau = generate_grid_tau(H, W) if p == 0.0 else generate_rewired_grid_tau(H, W, p)
+        tau = (
+            generate_grid_tau(H, W)
+            if p == 0.0
+            else generate_rewired_grid_tau_guaranteed_connectivity(H, W, p)
+        )
         lambdas, _ = analyze_liouvillian_modes_dense(build_liouvillian_dense(tau, J, GAMMA))
         taus.append(tau)
         lams.append(lambdas[:N_PLOT])
@@ -69,8 +76,8 @@ def draw_spectrum(ax, lambdas):
     ax.scatter(lambdas.real, lambdas.imag, c="#0072B2", s=3.5, edgecolors="none", alpha=0.75, zorder=2)
     ax.set_xlim(-0.1, 0.008)   # common axes across the three panels for a fair comparison
     ax.set_ylim(-4.3, 4.3)
-    ax.set_xlabel(r"$\mathrm{Re}\,\lambda$", fontsize=8, labelpad=1)
-    ax.set_ylabel(r"$\mathrm{Im}\,\lambda$", fontsize=8, labelpad=1)
+    ax.set_xlabel(r"$\mathrm{Re}\,\lambda$", fontsize=8, labelpad=1.5)
+    ax.set_ylabel(r"$\mathrm{Im}\,\lambda$", fontsize=8, labelpad=1.5)
     ax.xaxis.set_major_locator(MaxNLocator(nbins=3))
     ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
     ax.tick_params(labelsize=8, length=2, width=0.5)
@@ -93,7 +100,7 @@ def main():
     for i in range(len(P_VALUES)):
         fig = plt.figure(figsize=(WIDTH_THIRD, WIDTH_THIRD * 2.05))
         gs = gridspec.GridSpec(2, 1, figure=fig, height_ratios=[1, 1.15],
-                               left=0.2, right=0.97, top=0.99, bottom=0.09, hspace=0.16)
+                               left=0.255, right=0.965, top=0.985, bottom=0.11, hspace=0.16)
         draw_topology(fig.add_subplot(gs[0]), taus[i])
         draw_spectrum(fig.add_subplot(gs[1]), lams[i])
         save_pdf(fig, str(FIG_DIR / f"with_examples_{i + 1}.pdf"))

@@ -34,11 +34,12 @@ def main():
         std = np.nanstd(overlap[:, :, gi], axis=1)
 
         fig, ax = plt.subplots(figsize=(WIDTH_THIRD, WIDTH_THIRD * 0.95), layout="constrained")
+        fig.set_constrained_layout_pads(w_pad=0.075, h_pad=0.045)
         ax.errorbar(p, avg, yerr=std, fmt="-o", capsize=2, markersize=2.5,
                     color=color, ecolor=color, alpha=0.9)
         ax.set_xscale("log")
         ax.set_xlabel("$p$")
-        ax.set_ylabel(rf"max overlap ($k'={gi+1}$)")
+        ax.set_ylabel(rf"max overlap ($k' = {gi + 1}$)", labelpad=2.0)
         # compact exponent ticks every 2 decades (decimal labels collide at 42 mm width)
         ax.set_xticks([1e-4, 1e-2, 1e0])
         ax.xaxis.set_major_formatter(LogFormatterMathtext())

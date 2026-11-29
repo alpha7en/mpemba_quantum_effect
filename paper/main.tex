@@ -12,17 +12,12 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{xcolor}
-% --- revision markup: \rev{...} highlights newly inserted/edited text in red. ---
-% Save the REAL \textcolor BEFORE neutralizing author draft colors, so that
-% \rev stays coloured even though plain \textcolor{...}{...} is stripped below.
-\let\origtextcolor\textcolor
-\definecolor{revred}{RGB}{200,30,30}
-\newcommand{\rev}[1]{{\origtextcolor{revred}{#1}}}
-% --- neutralize draft working-note colors (\textcolor{c}{txt} -> txt) ---
-\renewcommand{\textcolor}[2]{#2}
 
 % custom double-ket used in the Liouville-space notation
 \newcommand{\ketket}[1]{\left| #1 \right\rangle \! \mathclose{\left. \vphantom{#1} \right\rangle}}
+
+% Zenodo archive DOI (set e.g. \newcommand{\zenododoi}{10.5281/zenodo.XXXXXXX} after minting release v1.0.0)
+\newcommand{\zenododoi}{}
 
 % Springer template sets this (sn-article.tex): prevents vertical glue from being
 % stretched to fill sparse pages, which otherwise blows up spacing around displays.
@@ -41,7 +36,7 @@
 \affil[1]{\orgname{Moscow Institute of Physics and Technology}, \orgaddress{\city{Dolgoprudny}, \country{Russia}}}
 \affil[2]{\orgname{ITMO University}, \orgaddress{\city{Saint Petersburg}, \country{Russia}}}
 
-\abstract{We investigate the Quantum Mpemba effect (QME) in which a quantum state initially farther from equilibrium relaxes faster than one starting closer. We consider single-photon dynamics in networks of coupled optical waveguides to examine QME. The system is modeled as a quantum walk on a graph subject to local dephasing within the Lindblad master equation framework. By spectrally decomposing the Liouvillian superoperator for regular square lattices, we identify initial states with selective mode content that exhibit pronounced anomalous relaxation. We then introduce a Watts--Strogatz-type edge-rewiring procedure and show that topological disorder enhances the population-sector localization of the slowest relaxation sector more strongly than that of the next slow modes. Motivated by this localization contrast, we directly calculate local-excitability maps and identify ``bright'' and ``dark'' regions with respect to the fundamental mode, enabling a spectrally informed spatial construction of Mpemba state pairs. Based on this finding, we propose a deterministic heuristic algorithm that generates initial states with a pronounced Mpemba effect for selected disordered lattice topologies and validate it against Monte Carlo sampling.}
+\abstract{We investigate the quantum Mpemba effect (QME) in which a quantum state initially farther from equilibrium relaxes faster than one starting closer. We consider single-photon dynamics in networks of coupled optical waveguides to examine QME. The system is modeled as a quantum walk on a graph subject to local dephasing within the Lindblad master equation framework. By spectrally decomposing the Liouvillian superoperator for regular square lattices, we identify initial states with selective mode content that exhibit pronounced anomalous relaxation. We then introduce a Watts--Strogatz-type edge-rewiring procedure and show that topological disorder enhances the population-sector localization of the slowest relaxation sector more strongly than that of the next slow modes. Motivated by this localization contrast, we directly calculate local-excitability maps and identify ``bright'' and ``dark'' regions with respect to the fundamental mode, enabling a spectrally informed spatial construction of Mpemba state pairs. Based on this finding, we propose a deterministic heuristic algorithm that generates initial states with a pronounced Mpemba effect for selected disordered lattice topologies and validate it against Monte Carlo sampling. Finally, we derive the strong-dephasing classical Markov limit and trace the quantum-to-classical crossover: the disordered-network crossing and slow-mode localization persist in classical Laplacian diffusion, whereas the regular-lattice crossing, oscillating slow modes, modal non-normality, and the weak-disorder rate peak have no incoherent Markov counterpart. Within the single-photon subspace, the Lindblad evolution is also isomorphic to ensemble-averaged classical light in waveguides with stochastic phase noise, placing single-excitation coherence effects in classical wave optics rather than genuinely non-classical multi-photon physics.}
 
 \keywords{Quantum Mpemba effect, Disordered lattices, Open quantum systems, Quantum walks}
 
@@ -50,10 +45,9 @@
 \section{Introduction} 
 %The Mpemba effect---the counter-intuitive observation that a system initially \emph{further} from equilibrium can relax to its stationary state \emph{faster} than one starting closer---has fascinated scientists since antiquity and was systematically documented by Mpemba and Osborne in 1969 for the case of hot water freezing faster than cold~\cite{Mpemba1969}. Despite half a century of debate in classical thermodynamics, the origin and generality of the effect remained elusive until a modern theoretical framework rooted in spectral analysis of relaxation dynamics was developed.  A key insight is that anomalous relaxation occurs when the initial state has a suppressed overlap with the slowest decaying eigenmode of the generator governing the dynamics, so that faster-decaying channels dominate the approach to equilibrium.  In the classical domain, this picture was confirmed experimentally in colloidal systems, where exponentially accelerated cooling was demonstrated in a controlled setting~\cite{Kumar2020}.
 
-The Mpemba effect is a counterintuitive relaxation phenomenon in which a system initially farther from equilibrium reaches its stationary state faster than one that starts closer. It was first systematically described by Mpemba and Osborne in 1969 for hot water freezing faster than cold~\cite{Mpemba1969}. Subsequent studies revealed that this effect is not limited to thermal systems but can be understood more generally through the spectral structure of relaxation dynamics --- a framework established for Markovian systems by Lu and Raz~\cite{Lu2017} and sharpened by the strong-Mpemba classification of Klich~\emph{et al.}~\cite{Klich2019}. Within this framework, anomalously fast relaxation occurs when the initial state has a weak overlap with the slowest decaying eigenmode of the dynamical generator; the relaxation is then governed primarily by faster modes, and the system approaches equilibrium more quickly. This mechanism has been confirmed experimentally in classical colloidal systems, where accelerated cooling was observed under controlled conditions~\cite{Kumar2020}.
+The Mpemba effect (ME) is a counterintuitive relaxation phenomenon in which a system initially farther from equilibrium reaches its stationary state faster than one that starts closer. It was first systematically described by Mpemba and Osborne in 1969 for hot water freezing faster than cold~\cite{Mpemba1969}. Subsequent studies revealed that this effect is not limited to thermal systems but can be understood more generally through the spectral structure of relaxation dynamics --- a framework established for Markovian systems by Lu and Raz~\cite{Lu2017} and sharpened by the strong-Mpemba classification of Klich~\emph{et al.}~\cite{Klich2019}. Within this framework, anomalously fast relaxation occurs when the initial state has a weak overlap with the slowest decaying eigenmode of the dynamical generator; the relaxation is then governed primarily by faster modes, and the system approaches equilibrium more quickly. This mechanism has been confirmed experimentally in classical colloidal systems, where accelerated cooling was observed under controlled conditions~\cite{Kumar2020}.
 
-In quantum physics, the Mpemba effect acquires a richer structure (see~\cite{AresReview2025} for a recent review). Transplanting the classical spectral mechanism~\cite{Lu2017,Klich2019} to the quantum domain, Carollo,
-Lasanta, and Lesanovsky~\cite{Carollo2021} showed that in Markovian open quantum systems governed by a Lindblad master equation,
+In quantum physics, the ME acquires a richer structure; see, e.g., Refs.~\cite{AresReview2025,Caldas}. Transplanting the classical spectral mechanism~\cite{Lu2017,Klich2019} to the quantum domain, Carollo~\emph{et al.}~\cite{Carollo2021} showed that in Markovian open quantum systems governed by a Lindblad master equation,
 an appropriately engineered unitary rotation of the initial state can render it orthogonal to the slowest Liouvillian eigenmode, thereby
 \emph{exponentially} accelerating the approach to stationarity. This strong form of the QME relies on the spectral decomposition of
 the Liouvillian superoperator: if the overlap coefficient $c_1$ with the first non-trivial right eigenvector vanishes, the effective
@@ -68,10 +62,10 @@ via entanglement asymmetry~\cite{Ares2023}.
 The  experimental observation of this phenomenon was reported by Joshi~\emph{et al.}~\cite{Joshi2024} using a trapped-ion quantum simulator, where the effect was monitored through randomized measurements and classical shadows.
 In the domain of open quantum systems, the strong QME---characterized
 by an exponentially accelerated approach to the steady state---was
-experimentally demonstrated in~\cite{Zhang2025} on a single trapped-ion qubit.
+experimentally demonstrated in~\cite{Zhang2025} on a single trapped-ion qutrit.
 In that work, the strong Mpemba condition was shown to coincide with a Liouvillian exceptional point,
-revealing a deep connection between anomalous relaxation and non-Hermitian physics. The thermodynamic content of the effect has likewise been analyzed in mesoscopic transport settings~\cite{Chatterjee2023} and through the lens of work and entropy production~\cite{Moroder2024}. Photonic lattices provide a particularly natural and experimentally
-accessible arena for studying the QME. In particular, Longhi~\cite{Longhi2024} demonstrated that the Mpemba effect arises
+revealing a deep connection between anomalous relaxation and non-Hermitian physics. The thermodynamic content of the effect has likewise been analyzed in mesoscopic transport settings~\cite{Chatterjee2023} and through the lens of non-equilibrium free energy and entropy production~\cite{Moroder2024}. Photonic lattices provide a particularly natural and experimentally
+accessible arena for studying the QME. In particular, Longhi~\cite{Longhi2024} demonstrated that the ME arises
 in the diffusive dynamics of light in finite-sized photonic lattices under dephasing: certain highly localized initial intensity
 distributions reach the uniform (equilibrium) distribution faster than initially delocalized ones.  
 %An experimentally feasible realization based on optical pulse propagation in  temporal mesh lattices was proposed in the same work.
@@ -86,7 +80,7 @@ as a versatile and tunable platform for engineering anomalous
 relaxation phenomena, bridging the gap between abstract spectral
 theory and concrete quantum-optical implementations. 
 
-\rev{The models studied here sit at the interface between anomalous relaxation and quantum transport on complex networks. Continuous-time quantum walks provide a natural framework for coherent transport on graphs of arbitrary topology~\cite{Mulken2011}, and the interplay between such coherent dynamics and dephasing underlies the phenomenon of dephasing-assisted transport, in which a controlled amount of decoherence can enhance rather than suppress excitation transfer~\cite{Plenio2008}. A property of network spectra that is central to the present study is the localization of Laplacian (and, more generally, generator) eigenvectors on heterogeneous graphs: slow relaxation modes tend to concentrate on subsets of nodes with characteristic degree, so that topology alone can render a mode spatially localized~\cite{Hata2017}. We show below that the same mechanism operates for the dephasing Liouvillian and provides the geometric handle we exploit to engineer Mpemba state pairs.}
+The models studied here sit at the interface between anomalous relaxation and quantum transport on complex networks. Continuous-time quantum walks provide a natural framework for coherent transport on graphs of arbitrary topology~\cite{Mulken2011}, and the interplay between such coherent dynamics and dephasing underlies the phenomenon of dephasing-assisted transport, in which a controlled amount of decoherence can enhance rather than suppress excitation transfer~\cite{Plenio2008}. A property of network spectra that is central to the present study is the localization of Laplacian (and, more generally, generator) eigenvectors on heterogeneous graphs: slow relaxation modes tend to concentrate on subsets of nodes with characteristic degree, so that topology alone can render a mode spatially localized~\cite{Hata2017}. We show below that the same mechanism operates for the dephasing Liouvillian and provides the geometric handle we exploit to engineer Mpemba state pairs.
 
 In this work, we investigate the QME on graphs that model networks of coupled optical waveguides. We consider the
 quantum walk of a single photon with local dephasing described by a Lindblad master equation. The
@@ -105,7 +99,7 @@ In Sec.~2, we introduce the model: the tight-binding Hamiltonian
 for single-photon walks on graphs, the Lindblad master equation
 with local dephasing dissipators, and the distance metric based on
 quantum relative entropy used to identify the Mpemba effect.
-In Sec.~3, we present the Liouvillian vectorization and spectral
+In Sec.~3, we present the Liouvillian spectral
 decomposition formalism.
 In Sec.~4, we analyze the mode structure of regular square lattices,
 constructing spatial population maps and identifying geometric
@@ -124,9 +118,10 @@ topology-induced population-sector localization of the slow mode and examine
 the mode-resolved spatial concentration of local excitability.
 In Sec.~8, we leverage the local excitability maps to propose a
 deterministic heuristic algorithm for constructing pairs of initial
-states that exhibit a pronounced Mpemba effect on selected network
+states that exhibit a pronounced ME on selected network
 topologies, and validate it against Monte Carlo sampling.
-Finally, Sec.~9 summarizes the main results and discusses perspectives
+In Sec.~9 (with analytical derivations in Appendix~\ref{app:classical_derivations}), we establish the exact correspondence with phase-noisy classical waveguide arrays and the strong-dephasing classical Markov diffusion limit, benchmarking the regular-lattice, disordered-ensemble, and engineered-pair results across the coherent-to-incoherent crossover.
+Finally, Sec.~10 summarizes the main results and discusses perspectives
 for future work.
  
 
@@ -146,11 +141,12 @@ Let us consider the quantum walk of a single photon in a network of coupled opti
 \end{equation}
 where $\hat{a}_i^\dagger$ ($\hat{a}_i$) is the photon creation (annihilation) operator at site $i$, $J$ is the connection constant (hopping rate), which is the same for all nodes, and $\tau$ is the symmetric adjacency matrix of the $N$-node graph.
 
-To include environmental decoherence into our model, we employ the Lindblad master equation framework~\cite{lindblad1976,gks1976,breuer2002}. For a network of optical waveguides, the dominant source of decoherence is local dephasing, which is described by the local number operators acting as dissipators, $\hat{L}_k = \hat{a}_k^\dagger \hat{a}_k = \hat{n}_k$. Coherent hopping supplemented by local dephasing places the model in the class of quantum stochastic walks, which interpolate between coherent quantum and classical diffusive transport~\cite{Whitfield2010}. Physically, pure dephasing captures the random propagation-constant fluctuations induced by fabrication disorder and environmental noise, which destroy inter-site phase coherence while conserving the photon number; this is the dominant decoherence channel considered in photonic realizations of anomalous relaxation~\cite{Longhi2024}. Uniform propagation losses --- the other ubiquitous imperfection --- factor out of the single-photon sector as a global attenuation and leave the \emph{normalized} relaxation dynamics, and hence all trajectory crossings studied below, unchanged; site-resolved loss engineering is beyond the scope of this work. The evolution of the system's density matrix $\hat{\rho}$ is given by:
+To include environmental decoherence into our model, we employ the Lindblad master equation framework~\cite{lindblad1976,gks1976,breuer2002}. For a network of optical waveguides, the dominant source of decoherence is local dephasing, which is described by the local number operators acting as dissipators, $\hat{L}_k = \hat{a}_k^\dagger \hat{a}_k = \hat{n}_k$. Coherent hopping supplemented by local dephasing places the model in the broader setting of open quantum walks~\cite{Whitfield2010}; although pure site dephasing does not reduce to a classical random walk at fixed time by turning off hopping, it converges to classical graph diffusion in the strong-dephasing limit on a rescaled timescale (Sec.~\ref{sec:classical_analysis}). Physically, pure dephasing captures the random propagation-constant fluctuations induced by fabrication disorder and environmental noise, which destroy inter-site phase coherence while conserving the photon number; this is the dominant decoherence channel considered in photonic realizations of anomalous relaxation~\cite{Longhi2024}. Uniform propagation losses --- the other ubiquitous imperfection --- factor out of the single-photon sector as a global attenuation and leave the \emph{normalized} relaxation dynamics, and hence all trajectory crossings studied below, unchanged; site-resolved loss engineering is beyond the scope of this work. The evolution of the system's density matrix $\hat{\rho}$ is given by:
 \begin{equation}
 \frac{d\hat{\rho}}{dt} = -i[\hat{H}, \hat{\rho}] + \gamma \sum_{k=1}^N \left( \hat{L}_k \hat{\rho} \hat{L}_k^\dagger - \frac{1}{2}\{\hat{L}_k^\dagger \hat{L}_k, \hat{\rho}\} \right),
+\label{eq:lindblad_op}
 \end{equation}
-where $\gamma > 0$ is the dephasing rate. 
+where $\gamma > 0$ is the dephasing rate (setting $\hbar = 1$). 
 
 We consider the dynamics strictly within the single-photon subspace, spanned by the localized basis states $|k\rangle$. In this basis, the number operator acts as a projector, $\hat{n}_k|m\rangle = \delta_{k,m}|m\rangle$. Evaluating the matrix elements $\rho_{k,l} = \langle k|\hat{\rho}|l\rangle$, the coherent part naturally yields $H_{k,m} = -J\tau_{k,m}$ (considering that the adjacency matrix is symmetric due to the non-directionality of the graph). The dissipative part simplifies significantly since $\langle k| \hat{n}_m \hat{\rho} \hat{n}_m |l\rangle = \delta_{k,m}\delta_{l,m}\rho_{k,l}$. Summing over all sites $m$, the full evolution equation reduces to the explicit element-wise form \cite{Longhi2024}:
 \begin{equation}
@@ -160,16 +156,16 @@ We consider the dynamics strictly within the single-photon subspace, spanned by 
 As Eq.~(\ref{eq:lindblad_elements}) demonstrates, the dissipative term causes the off-diagonal coherences ($\rho_{k,l}$ for $k \neq l$) to decay at rate $\gamma$, while the diagonal populations ($\rho_{k,k}$) remain unchanged in the absence of hopping.
 
 \subsection{Distance Metric and the Mpemba Effect}
-The essence of the Quantum Mpemba effect lies in anomalous relaxation dynamics: a state initially further from equilibrium reaches it faster than a state initially closer. To quantify this phenomenon, we adopt a rigorous geometric distance between the state $\hat{\rho}(t)$ and the stationary state $\hat{\rho}^{(S)}$.
+The essence of the QME lies in anomalous relaxation dynamics: a state initially further from equilibrium reaches it faster than a state initially closer. To quantify this phenomenon, we adopt a rigorous information-theoretic distance measure between the state $\hat{\rho}(t)$ and the stationary state $\hat{\rho}^{(S)}$.
 
 {
-Following standard information-theoretic approaches to open quantum systems, we measure the distance to \textcolor{green}{equilibrium using the quantum relative entropy}:
+Following standard information-theoretic approaches to open quantum systems, we measure the distance to equilibrium using the quantum relative entropy:
 \begin{equation}
 D(\hat{\rho}(t) || \hat{\rho}^{(S)}) = \operatorname{Tr}\{\hat{\rho}(t) \log \hat{\rho}(t)\} - \operatorname{Tr}\{\hat{\rho}(t) \log \hat{\rho}^{(S)}\}.
 \end{equation}
-We choose the quantum relative entropy because it is a fundamental measure of distinguishability between quantum states and is \textcolor{green}{monotonically non-increasing} under completely positive trace-preserving (CPTP) maps \cite{vedral2002}. \textcolor{green}{It represents the quantum generalization of the classical Kullback-Leibler divergence.} While the choice of metric is not uniquely restricted, previous studies indicate that the Quantum Mpemba Effect is a robust dynamical feature qualitatively observable with alternative measures, such as the trace distance or the Hilbert-Schmidt distance \cite{Carollo2021}.
+We choose the quantum relative entropy (with $\log$ denoting the natural logarithm throughout) because it is a fundamental measure of distinguishability between quantum states and is monotonically non-increasing under completely positive trace-preserving (CPTP) maps \cite{vedral2002}. It represents the quantum generalization of the classical Kullback-Leibler divergence. While the choice of metric is not uniquely restricted, previous studies indicate that the QME is a robust dynamical feature qualitatively observable with alternative measures, such as the trace distance or the Hilbert-Schmidt distance~\cite{Carollo2021,AresReview2025}.
 
-For our model, the stationary state is the maximally mixed state within the single-photon subspace, corresponding to a uniform probability distribution across all $N$ graph nodes: $\hat{\rho}^{(S)} = \frac{1}{N} \hat{I}$. Given that $\operatorname{Tr}(\hat{\rho}) = 1$, substituting this into the relative entropy definition conveniently simplifies the expression to:
+For any connected graph in our model, the stationary state is the maximally mixed state within the single-photon subspace, corresponding to a uniform probability distribution across all $N$ graph nodes: $\hat{\rho}^{(S)} = \frac{1}{N} \hat{I}$. Given that $\operatorname{Tr}(\hat{\rho}) = 1$, substituting this into the relative entropy definition conveniently simplifies the expression to:
 \begin{equation}
 D(\rho(t)) = \log(N) + \operatorname{Tr}\{\hat{\rho}(t) \log \hat{\rho}(t)\}.
 \label{eq:metric}
@@ -177,7 +173,7 @@ D(\rho(t)) = \log(N) + \operatorname{Tr}\{\hat{\rho}(t) \log \hat{\rho}(t)\}.
 Here, the second term is the negative von Neumann entropy of the state~\cite{neumann}. Thus, for the dynamics considered here, the relative entropy and the von Neumann entropy-based distance are mathematically equivalent up to a constant shift. An intersection of the $D(\rho(t))$ trajectories for two distinct initial states $A$ and $B$---that is, $D_A(0) > D_B(0)$ but $D_A(t) < D_B(t)$ at some later time $t>0$---serves as the unambiguous hallmark of the Mpemba effect.
 }
 \subsection{Liouvillian Vectorization}
-To solve Eq.~(\ref{eq:lindblad_elements}) and analyze the system's spectrum, we transition to the Liouville superoperator formalism~\cite{gyamfi2020}. The density matrix is mapped to a column vector via the vectorization operation $\operatorname{vec}(\cdot)$, denoted in double-ket notation as $\ketket{\rho} \equiv \operatorname{vec}(\rho) = [\rho_{1,1}, \rho_{2,1}, \dots, \rho_{N,N}]^\top$. \textcolor{green}{We further define the inverse operator $\operatorname{Mat} \equiv \operatorname{vec}^{-1}$, which restores an $N \times N$ matrix from its vectorized form.} The Liouville space is equipped with the Hilbert-Schmidt inner product $\langle\langle A | B \rangle\rangle = \operatorname{Tr}(A^\dagger B)$.
+To solve Eq.~(\ref{eq:lindblad_elements}) and analyze the system's spectrum, we transition to the Liouville superoperator formalism~\cite{gyamfi2020}. The density matrix is mapped to a column vector via the vectorization operation $\operatorname{vec}(\cdot)$, denoted in double-ket notation as $\ketket{\rho} \equiv \operatorname{vec}(\rho) = [\rho_{1,1}, \rho_{2,1}, \dots, \rho_{N,N}]^\top$. We further define the inverse operator $\operatorname{Mat} \equiv \operatorname{vec}^{-1}$, which restores an $N \times N$ matrix from its vectorized form. The Liouville space is equipped with the Hilbert-Schmidt inner product $\langle\langle A | B \rangle\rangle = \operatorname{Tr}(A^\dagger B)$.
 
 The master equation transforms into a matrix differential equation $\frac{d}{dt}\ketket{\rho} = L\ketket{\rho}$, where the matrix representation $L$ of the Liouvillian superoperator $\mathcal{L}$ is generally non-normal, $LL^{\dagger}\ne L^{\dagger}L$, and has dimensions $N^2 \times N^2$. It can be explicitly constructed by using the Kronecker product ($\otimes$). Separating the coherent and dissipative parts, we obtain the target matrix:
 \begin{equation}
@@ -186,7 +182,7 @@ L = iJ(I \otimes \tau - \tau \otimes I) + L_D,
 \end{equation}
 where $I$ is the $N \times N$ identity matrix, and $L_D$ is a diagonal matrix with elements equal to $0$ for components corresponding to populations ($\rho_{k,k}$) and $-\gamma$ for coherences ($\rho_{k,l}$).\
 
-Throughout the subsequent numerical analysis, we define the time scale in units of the inverse hopping rate, effectively setting \textbf{$J=\frac{1}{2}$} (all times below are quoted in these dimensionless units; in a waveguide implementation they correspond to propagation distance measured in units of the inverse coupling constant). The dephasing rate is fixed at \textbf{$\gamma=0.1$}. This specific ratio ($\gamma/J = 0.2$) places the system in a weakly dissipative regime where coherent dynamics remains appreciable on the relaxation time scale.
+Throughout the subsequent numerical analysis, we work in dimensionless time units with $2J = 1$, i.e., setting $J = \frac{1}{2}$ (all times below are quoted in these units, corresponding in a waveguide implementation to propagation distance scaled by the inverse coupling scale $(2J)^{-1}$). The dephasing rate is fixed at $\gamma = 0.1$. This specific ratio ($\gamma/J = 0.2$) places the system in a weakly dissipative regime where coherent dynamics remains appreciable on the relaxation time scale.
 
 
 \section{Eigenstate Decomposition}
@@ -196,17 +192,19 @@ This implies that its solution can be represented as:
 \ketket{\rho(t)}=e^{Lt}\cdot \ketket{\rho(0)}
 \label{eq:solv_format}
 \end{equation}
-We analyze the system in the {non-Hermitian} diagonal basis of the operator $L$.\footnote{We assume that the Liouvillian superoperator $L$ is diagonalizable, which guarantees the existence of a complete biorthogonal basis of eigenmodes. While the non-Hermitian nature of $L$ allows for the existence of non-diagonalizable defective degeneracies (Exceptional Points), such points typically form a manifold of measure zero in the parameter space and are avoided in our generic parameter regime. Within an exactly degenerate eigenspace, a numerical eigensolver returns a linearly independent basis whose particular choice is not unique.} This vectorization formalism allows for the spectral analysis of the Liouvillian superoperator.\cite{minganti2018}
+We analyze the system in the {non-Hermitian} diagonal basis of the operator $L$.\footnote{We assume that the Liouvillian superoperator $L$ is diagonalizable, which guarantees the existence of a complete biorthogonal basis of eigenmodes. While the non-Hermitian nature of $L$ allows for the existence of non-diagonalizable defective degeneracies (Exceptional Points), such points typically form a manifold of measure zero in the parameter space and are avoided in our generic parameter regime. Within an exactly degenerate eigenspace, a numerical eigensolver returns a linearly independent basis whose particular choice is not unique.} This vectorization formalism allows for the spectral analysis of the Liouvillian superoperator~\cite{minganti2018}.
 
 To spectrally decompose the dynamics, we introduce a biorthogonal basis consisting of the right eigenvectors $v_k \ (\ketket{\rho_k})$ and the left eigenvectors $\langle\langle\sigma_k |$, which satisfy:
 \begin{equation}
-L\cdot v_k = \lambda_k \cdot v_k,
+L v_k = \lambda_k v_k,
+\quad
+\langle\langle \sigma_k | L = \lambda_k \langle\langle \sigma_k |,
 \quad
 \langle\langle \sigma_j | \rho_k\rangle\rangle = \mathcal{N}_k \delta_{jk},
 \label{eq:eig_1}
 \end{equation}
 
-\textcolor{green}{Throughout, the right eigenvectors are normalized as $\lVert v_k\rVert_2=1$. The quantity $\mathcal{N}_k$ is a complex normalization constant. While analytical treatments often set $\mathcal{N}_k = 1$, standard numerical eigensolvers normalize left and right eigenvectors independently. Therefore, we explicitly retain the factor $\mathcal{N}_k = \langle\langle\sigma_k | \rho_k\rangle\rangle$ in all subsequent projections.}
+Throughout, the non-stationary right eigenvectors ($k \ge 1$) are normalized as $\lVert v_k\rVert_2=1$, while the stationary eigenvector $v_0 = \ketket{\rho^{(S)}}$ is normalized to unit trace. The quantity $\mathcal{N}_k$ is a complex normalization constant. While analytical treatments often set $\mathcal{N}_k = 1$, standard numerical eigensolvers normalize left and right eigenvectors independently. Therefore, we explicitly retain the factor $\mathcal{N}_k = \langle\langle\sigma_k | \rho_k\rangle\rangle$ in all subsequent projections.
 \begin{equation}
 \ketket{\rho(0)}=\sum_k c_k v_k
 \label{eq:eig_decomp_0}
@@ -217,10 +215,10 @@ Substituting this decomposition into the dynamics formula yields:
 \label{eq:eig_decomp}
 \end{equation}
 
-{We uniquely identify the stationary state of the system corresponding to $\lambda_0=0$. The associated right eigenvector is the stationary density matrix $v_0 = \ketket{\rho^{(S)}}$, and the corresponding left eigenvector is the identity operator. Due to the trace-preserving nature of the Lindblad evolution, the coefficient for the stationary mode is strictly $c_0 = 1$, since $\langle\langle\sigma_0|\rho\rangle\rangle = \operatorname{Tr}\rho = 1$ both for the initial and for the stationary state. }
+{For a connected network, we uniquely identify the stationary state of the system corresponding to $\lambda_0=0$. The associated right eigenvector is the stationary density matrix $v_0 = \ketket{\rho^{(S)}}$, and the corresponding left eigenvector is the identity operator. Due to the trace-preserving nature of the Lindblad evolution, the coefficient for the stationary mode is strictly $c_0 = 1$, since $\langle\langle\sigma_0|\rho\rangle\rangle = \operatorname{Tr}\rho = 1$ both for the initial and for the stationary state. }
 
 
-Furthermore, $e^{\operatorname{Re}\lambda_k t}$ represents the dissipative exponent in the decomposition; thus, $\operatorname{Re}\lambda_k < 0$ for non-trivial modes, corresponding to the decay rate. The term $e^{i\operatorname{Im}\lambda_k t}$ corresponds to the oscillation frequency $\omega_k = \operatorname{Im}\lambda_k$. \cite{kessler2012, minganti2018}
+Furthermore, $e^{\operatorname{Re}\lambda_k t}$ represents the dissipative exponent in the decomposition; thus, $\operatorname{Re}\lambda_k < 0$ for non-trivial modes, corresponding to the decay rate. The term $e^{i\operatorname{Im}\lambda_k t}$ corresponds to the oscillation frequency $\omega_k = \operatorname{Im}\lambda_k$~\cite{kessler2012, minganti2018}.
 
 \section{Lattice Investigation}
 Let us begin the analysis with a small \textbf{square} lattice.\
@@ -231,14 +229,13 @@ To this end, we construct mode population maps. The mode $k$, corresponding to t
 \label{eq:p_k}
 \end{equation}
 The components of $\vec{p_k}$ are then mapped onto the \textbf{nodes of the original lattice}. In the diagram, color and brightness are normalized across the entire plot and illustrate the sign and magnitude, respectively.\\
-\textcolor{green}{
-Because the ideal square lattice possesses fundamental geometric symmetries (the $D_4$ point group), the Liouvillian superoperator commutes with the corresponding spatial symmetry operators and its spectrum contains symmetry-related exact degeneracies. Here and below, degeneracy means coincidence of the full complex eigenvalue $\lambda$. Distinct complex-conjugate eigenvalues $\lambda$ and $\lambda^*$ share the same $\operatorname{Re}(\lambda)$ and may therefore belong to the same relaxation-rate group, but they are not degenerate unless they coincide; this pairing is not analyzed separately. Within an exactly degenerate eigenspace, the particular basis returned by the numerical eigensolver is not physically unique, so the analysis below uses basis-invariant group quantities such as $W_{k'}$ and $d_i$.}
+Because the ideal square lattice possesses fundamental geometric symmetries (the $D_4$ point group), the Liouvillian superoperator commutes with the corresponding spatial symmetry operators and its spectrum contains symmetry-related exact degeneracies. Here and below, degeneracy means coincidence of the full complex eigenvalue $\lambda$. Distinct complex-conjugate eigenvalues $\lambda$ and $\lambda^*$ share the same $\operatorname{Re}(\lambda)$ and may therefore belong to the same relaxation-rate group, but they are not degenerate unless they coincide; this pairing is not analyzed separately. Within an exactly degenerate eigenspace, the particular basis returned by the numerical eigensolver is not physically unique, so the analysis below uses basis-invariant group quantities such as $W_{k'}$ and $d_i$.
 
 To systematically present these results without redundancy, the modes are organized into relaxation-rate groups $k'$ sharing identical values of $\operatorname{Re}(\lambda)$. Fig.~\ref{fig:big_modes_map} illustrates a representative basis for a $10 \times 10$ lattice.
 
 \begin{figure}[H]
-    \centerline{\includegraphics[width=0.9\linewidth]{figures/10x10main_without_numbers}}
-    \caption{Node-wise distribution of Liouvillian eigenmode populations for a $10 \times 10$ regular lattice. The maps represent the real part of the diagonal components of the reshaped eigenvectors $\vec{p_k}$ (eq. \ref{eq:p_k}). Modes are organized into relaxation-rate groups $k'$ sharing identical values of $\operatorname{Re}(\lambda)$; for example, the group $k'=1$ contains modes $k=1, \dots, 4$. Color intensity of each node is normalized globally by the maximum absolute population value, $\max |p_k|$, found among all non-trivial modes. Red denotes positive values, blue indicates negative values, with opaque colors corresponding to a relative amplitude of $\pm 1$ (i.e., $\pm 100\%$ of $\max |p_k|$).}
+    \centerline{\includegraphics[width=0.82\linewidth]{figures/10x10main_without_numbers}}
+    \caption{Node-wise distribution of Liouvillian eigenmode populations for a $10 \times 10$ regular lattice. The maps represent the real part of the diagonal components of the reshaped eigenvectors $\vec{p_k}$ (Eq.~(\ref{eq:p_k})). Modes are organized into relaxation-rate groups $k'$ sharing identical values of $\operatorname{Re}(\lambda)$; for example, the group $k'=1$ contains modes $k=1, \dots, 4$. Color intensity of each node is normalized globally by the maximum absolute population value, $\max |p_k|$, found among all non-trivial modes. Red denotes positive values, blue indicates negative values, with opaque colors corresponding to a relative amplitude of $\pm 1$ (i.e., $\pm 100\%$ of $\max |p_k|$).}
     \label{fig:big_modes_map}
 \end{figure}
 
@@ -248,18 +245,18 @@ To systematically present these results without redundancy, the modes are organi
 
 Analysing the spatial mode distributions, we find distinct geometric regularities, as exemplified by the $10 \times 10$ lattice in Fig.~\ref{fig:big_modes_map}. Rather than resembling random noise, the slow modes exhibit clear, macroscopic patterns governed by lattice symmetries. Examining the figure, we immediately observe that the modes in the slowest relaxation-rate group ($k'=1$) are strongly localized at the lattice boundaries and corners. As the decay rate increases, these macroscopic features shift, giving rise to pronounced diagonal and anti-diagonal structural motifs (e.g., $k'=2$ and $k'=21$). Conversely, as the mode index increases further, the spatial distributions become less globally expressive. The higher-order modes lose their macroscopic structure, breaking down into fine-grained, small-scale spatial fluctuations (high spatial frequencies) that eventually resemble unstructured noise.
 
-This clear structural hierarchy---from macroscopic, boundary-localized patterns to fine-scale local fluctuations---provides a powerful heuristic principle for investigating the Quantum Mpemba effect.\footnote{As defined in Sec.~2.2, the Quantum Mpemba effect occurs when a state with a larger initial distance $D(\rho(0))$ relaxes to the stationary state faster than one with a smaller initial distance, leading to a crossing in their distance trajectories.} Initial states engineered to geometrically match the macroscopic "footprint" of specific slow modes are highly likely to excite those modes with extreme selectivity. Guided by this physical insight, we construct a set of eight distinct candidate initial states. These states serve as our "candidates" for demonstrating anomalous relaxation, as they are explicitly designed to couple predominantly into only a handful of targeted relaxation channels.
+This clear structural hierarchy---from macroscopic, boundary-localized patterns to fine-scale local fluctuations---provides a powerful heuristic principle for investigating the Quantum Mpemba effect.\footnote{As defined in Sec.~2.2, the QME occurs when a state with a larger initial distance $D(\rho(0))$ relaxes to the stationary state faster than one with a smaller initial distance, leading to a crossing in their distance trajectories.} Initial states engineered to geometrically match the macroscopic ``footprint'' of specific slow modes are highly likely to excite those modes with extreme selectivity. Guided by this physical insight, we construct a set of eight distinct candidate initial states. These states serve as our ``candidates'' for demonstrating anomalous relaxation, as they are explicitly designed to couple predominantly into only a handful of targeted relaxation channels.
 
 The empirical candidate states for a square lattice are defined as follows:\\
 \begin{enumerate}
     \item \textbf{Pure (Center):} A photon localized at a single central site (for even $n$, any of the four central sites), probing modes with central density.
-    \item \textbf{Mixed (Two Corners):} An equal mixture of states at two opposite corners, \textit{targeting the symmetries seen in $k'=1, 4, 5, 7, 22$ in Fig.~\ref{fig:big_modes_map}.}
+    \item \textbf{Mixed (Two Corners):} An equal mixture of states at two opposite corners, \textit{targeting the inversion-even symmetries seen in $k'=2, 5, 20, 22$ in Fig.~\ref{fig:big_modes_map}.}
     \item \textbf{Mixed (Four Corners):} A statistical mixture of all four corner sites.
     \item \textbf{Mixed (Diagonal):} An incoherent mixture of sites along the main diagonal, \textit{subspaces like $k'=2, 21$ in Fig.~\ref{fig:big_modes_map}.}
     \item \textbf{Pure (Coherent Diagonal):} A coherent superposition supported entirely on the geometric main diagonal: $|\psi\rangle = \frac{1}{\sqrt{|S|}}\sum_{j\in S}|j\rangle$ with $S = \{(i, j) : i = j\}$.
     \item \textbf{Mixed (Inner Corners):} A mixture of the four inner corners $\{(2, 2), (n-1, 2), (2, n-1), (n-1, n-1)\}$.
-    \item \textbf{Mixed (Top/Bottom Edges):} A state distributed evenly along the top and bottom boundary rows. \textit{E.g. $k'=2,3,4,7$ in Fig.~\ref{fig:big_modes_map}}
-    \item \textbf{Mixed (Checkerboard):} A macroscopic checkerboard pattern (e.g., only "even" nodes occupied), \textit{specifically designed to interact with high-frequency modes similar to $k'=26$ in Fig.~\ref{fig:big_modes_map}.}
+    \item \textbf{Mixed (Top/Bottom Edges):} A state distributed evenly along the top and bottom boundary rows, \textit{targeting inversion-even boundary modes such as $k'=5, 8, 20, 22$ in Fig.~\ref{fig:big_modes_map}.}
+    \item \textbf{Mixed (Checkerboard):} A macroscopic checkerboard pattern (e.g., only ``even'' nodes occupied), \textit{specifically designed to interact with high-frequency modes similar to $k'=26$ in Fig.~\ref{fig:big_modes_map}.}
 
 \end{enumerate}
 
@@ -272,17 +269,17 @@ c_k = \frac{\langle\langle\sigma_k | \rho(0) - \rho^{(S)}\rangle\rangle}{\langle
 \label{eq:c_k}
 \end{equation}
 
-Where: $ \ketket{\rho(0)}$ --- vectorized initial density matrix. $\ketket{\rho^{(S)}}$ --- vectorized stationary state density matrix. $\ketket{\rho_k}$ --- $k$-th right eigenvector of the Liouvillian ($v_k$). $\langle\langle\sigma_k | $ --- $k$-th left eigenvector of the Liouvillian ($w_k^\dagger$).\textcolor{green}{ The pairwise normalization by $\langle\langle\sigma_k | \rho_k\rangle\rangle$ is well defined only when the full complex eigenvalue is non-degenerate. Within exactly degenerate eigenspaces of the regular lattice the numerically returned left and right eigenvectors are not necessarily biorthogonally paired, so in practice the coefficients are obtained as the exact solution of the linear system $\sum_k c_k \ketket{\rho_k} = \ketket{\rho(0) - \rho^{(S)}}$; the accuracy of every decomposition is monitored through its reconstruction residual ($\leq 10^{-10}$ for all eight states).}
+Where: $ \ketket{\rho(0)}$ --- vectorized initial density matrix. $\ketket{\rho^{(S)}}$ --- vectorized stationary state density matrix. $\ketket{\rho_k}$ --- $k$-th right eigenvector of the Liouvillian ($v_k$). $\langle\langle\sigma_k | $ --- $k$-th left eigenvector of the Liouvillian ($w_k^\dagger$). The pairwise normalization by $\langle\langle\sigma_k | \rho_k\rangle\rangle$ is well defined only when the full complex eigenvalue is non-degenerate. Within exactly degenerate eigenspaces of the regular lattice the numerically returned left and right eigenvectors are not necessarily biorthogonally paired, so in practice the coefficients are obtained as the exact solution of the linear system $\sum_k c_k \ketket{\rho_k} = \ketket{\rho(0) - \rho^{(S)}}$; the accuracy of every decomposition is monitored through its reconstruction residual ($\leq 10^{-10}$ for all eight states).
 
-In the right diagram (Fig.~\ref{fig:candidate_states}), we plot the percentage contribution of each relaxation-rate group $k'$, $W_{k'} = \|\sum_{k \in k'} c_k \ketket{\rho_k}\|^2$, normalized over the non-stationary groups. Within an exactly degenerate eigenspace, individual coefficients $c_k$ depend on the arbitrary basis choice made by the numerical eigensolver, whereas the norm of the projected component is basis-invariant. {The weights $W_{k'}$ do not possess a direct probabilistic interpretation. Instead, they serve as a relative geometric measure of how strongly a specific transient channel is excited by the initial configuration.}
+In the left bar charts of Fig.~\ref{fig:candidate_states}, we plot the percentage contribution of each degenerate eigenvalue multiplet $k'$ (distinct from the $\operatorname{Re}(\lambda)$-group index of Secs.~4 and~7: here $k'$ labels modes sharing the same complex eigenvalue $\lambda$, ordered by decreasing $\operatorname{Re}\lambda$), $W_{k'} = \|\sum_{k \in k'} c_k \ketket{\rho_k}\|^2$, normalized over all non-stationary multiplets. Within an exactly degenerate eigenspace, individual coefficients $c_k$ depend on the arbitrary basis choice made by the numerical eigensolver, whereas the norm of the projected component is basis-invariant. {The weights $W_{k'}$ do not possess a direct probabilistic interpretation. Instead, they serve as a relative geometric measure of how strongly a specific transient channel is excited by the initial configuration.}
 
 
 
-We decompose each of the 8 candidate initial states into the lattice eigenbasis to quantify their mode content. The projection coefficients $W_k$ indicate how strongly a specific mode participates in the relaxation process of a given state. The results, summarized in Fig.~\ref{fig:candidate_states}, confirm that our empirically chosen states are indeed highly selective. \textcolor{green}{The bar charts reveal a striking sparsity: the incoherent mixtures couple to a small number of relaxation-rate groups rather than smearing across the spectrum. This is a direct consequence of \textbf{symmetry selection rules}: because these states exhibit distinct spatial symmetries (e.g., the fully symmetric "Four Corners"), their overlaps vanish for eigenmodes of mismatched spatial parity. The coherent superposition (state 5), which also populates the off-diagonal coherence sectors, couples to a broader yet still structured set of groups.} This symmetry-driven selectivity is the fundamental prerequisite for observing the trajectory crossings characteristic of the Quantum Mpemba effect.
+We decompose each of the 8 candidate initial states into the lattice eigenbasis to quantify their mode content. The multiplet weights $W_{k'}$ indicate how strongly a specific multiplet participates in the relaxation process of a given state. The results, summarized in Fig.~\ref{fig:candidate_states}, confirm that our empirically chosen states are indeed highly selective. The bar charts reveal a striking sparsity: the incoherent mixtures couple to a small number of degenerate multiplets rather than smearing across the spectrum. This is a direct consequence of \textbf{symmetry selection rules}: because these states exhibit distinct spatial symmetries (e.g., the fully symmetric ``Four Corners''), their overlaps vanish for eigenmodes of mismatched spatial parity. The coherent superposition (state 5), which also populates the off-diagonal coherence sectors, couples to a broader yet still structured set of multiplets. This symmetry-driven selectivity is the fundamental prerequisite for observing the trajectory crossings characteristic of the Quantum Mpemba effect.
 
 \begin{figure}[H]
-    \centerline{\includegraphics[width=1.0\linewidth]{figures/new_tabled_10x10_bar_chart_log_ENG_new_8STATES}}
-    \caption{Spectral decomposition of eight candidate initial states in a $10 \times 10$ lattice. Each \textbf{panel} analyzes a specific initial condition and consists of two elements: (1) a bar chart of the relaxation-rate-group weights $W_{k'}$ --- the squared norm of the state's component within each group $k'$ (cf. eq. \ref{eq:c_k}) --- plotted on a \textbf{logarithmic scale} (left); and (2) a schematic illustration of the initial photon distribution (right), where yellow cells indicate nodes with a non-zero initial photon probability, serving as a binary visual guide independent of exact statistical weights or quantum phases. Panels are ordered by decreasing initial distance to equilibrium $D_0=D(\rho(0))$.}
+    \centerline{\includegraphics[width=0.95\linewidth]{figures/new_tabled_10x10_bar_chart_log_ENG_new_8STATES}}
+    \caption{Spectral decomposition of eight candidate initial states in a $10 \times 10$ lattice. Each \textbf{panel} analyzes a specific initial condition and consists of two elements: (1) a bar chart of the degenerate-multiplet weights $W_{k'}$ --- the squared norm of the state's component within each complex-eigenvalue multiplet $k'$ (cf. Eq.~(\ref{eq:c_k})) --- plotted on a \textbf{logarithmic scale} up to the largest index among the eight highest-weight multiplets of each state (left); and (2) a schematic illustration of the initial photon distribution (right), where yellow cells indicate nodes with a non-zero initial photon probability, serving as a binary visual guide independent of exact statistical weights or quantum phases. Panels are ordered by decreasing initial distance to equilibrium $D_0=D(\rho(0))$.}
     \label{fig:candidate_states}
 \end{figure}
 To avoid a misleadingly sparse appearance in linear scale (where the dominant bar masks the remaining weights), we present only the logarithmic visualization. The log scale highlights the intended point: the selected initial states have a strongly \emph{mode-selective} decomposition while still exhibiting nonzero projections onto multiple faster modes.\
@@ -297,7 +294,7 @@ We then perform a time-evolution simulation for these states to verify the predi
     \label{fig:simulation_lattice_10x10}
 \end{figure}
 
-\textcolor{green}{\section{Network Rewiring}}
+\section{Network Rewiring}
 We now perturb the lattice structure by randomly rewiring a fraction of the edges. This process involves switching edge endpoints, thereby conserving the total number of edges in the system. The topology is governed by the parameter $p \in [0, 1]$, representing the rewiring probability for each initial edge. For an open $n \times n$ square lattice, the exact number of undirected edges is $E = 2n(n-1)$. The expected number of attempted rewiring events is therefore $Ep=2n(n-1)p$, while the realized mean satisfies $\langle E_{\mathrm{rew}} \rangle \approx 2n(n-1)p$ and differs slightly because events without a valid target are bypassed and the ensemble is conditioned on connectivity.
 
 In the context of open quantum systems, network fragmentation produces multiple degenerate stationary states---mirroring the classical correspondence between the multiplicity of the graph-Laplacian zero eigenvalue and the number of connected components~\cite{fiedler1973}---which makes the stationary state non-unique, so that the long-time limit depends on the initial condition and the single relaxation gap relative to one equilibrium state loses its meaning. Therefore, we must strictly enforce the global connectivity of the network. We achieve this through a Monte Carlo rejection sampling procedure, detailed in Algorithm~\ref{alg:rewiring}.
@@ -332,7 +329,7 @@ In the context of open quantum systems, network fragmentation produces multiple 
 \end{algorithmic}
 \end{algorithm}
 
-To prevent the creation of self-loops and multi-edges, target nodes are restricted to the set $\mathcal{V}_{\text{valid}}$. If no valid targets remain for a selected edge, its rewiring is simply bypassed (lines 11--14). Disconnected realizations are discarded via Breadth-First Search (BFS) validation (lines 17--19). This rejection step conditions the statistical ensemble on global connectivity: the acceptance fraction is essentially unity for $p \lesssim 0.05$, decreases to ${\approx}86\%$ at $p=0.3$, and reaches ${\approx}20\%$ at $p=1$, so ensemble averages at strong rewiring refer to the connected subensemble. Finally, to guarantee the exact reproducibility of the representative single-graph spatial maps presented in subsequent sections, the generator is initialized with a fixed seed. For statistical ensemble averaging, the seed varies to ensure independent sampling.
+To prevent the creation of self-loops and multi-edges, target nodes are restricted to the set $\mathcal{V}_{\text{valid}}$. If no valid targets remain for a selected edge, its rewiring is simply bypassed (lines 11--14). Disconnected realizations are discarded via Breadth-First Search (BFS) validation (lines 17--19). This rejection step conditions the statistical ensemble on global connectivity: the acceptance fraction is essentially unity for $p \lesssim 0.05$, decreases to ${\approx}86\%$ at $p=0.3$, and reaches ${\approx}20\%$ at $p=1$, so ensemble averages at strong rewiring refer to the connected subensemble. Finally, to guarantee the exact reproducibility of the representative single-graph spatial maps presented in subsequent sections, the generator is initialized with a fixed seed. For statistical ensemble averaging, the seed varies across realizations to ensure independent sampling at each fixed $p$ (with the same 30 seeds $0\text{--}29$ reused across the $p$-grid as common random numbers).
 
 \vspace{1em}
 \textit{Unless stated otherwise, the following sections use $10 \times 10$ lattices.}
@@ -341,7 +338,7 @@ To prevent the creation of self-loops and multi-edges, target nodes are restrict
 
 A standard method for investigating structural crossovers in networks involves analyzing the average shortest path length (averaged over all node pairs) as a function of the disorder parameter---in our case, the rewiring probability $p$ \cite{barthelemy}. For a more comprehensive analysis of network path-length crossovers and the broader small-world property, see \cite{newman, kleinberg}.
 
-We plot this dependence for a $10 \times 10$ lattice across different scales. To isolate the rewiring-induced path-length crossover~\cite{watts1998} for this specific macroscopic metric, the strict BFS connectivity filter (Algorithm~\ref{alg:rewiring}) was relaxed: graphs were rewired in a single pass without the rejection step, and the average shortest-path length of each realization was computed over its largest connected component (which coincides with the full graph whenever the realization is connected). The goal of this figure is to identify the crossover region in $p$ that will later be compared with spectral changes:
+We plot this dependence for a $10 \times 10$ lattice across different scales. To isolate the rewiring-induced path-length crossover~\cite{watts1998} for this specific macroscopic metric, the strict BFS connectivity filter (Algorithm~\ref{alg:rewiring}) was relaxed: graphs were rewired in a single pass without the rejection step, and the average shortest-path length of each realization was computed over its largest connected component (which coincides with the full graph whenever the realization is connected). The goal of Fig.~\ref{fig:path_length_crossover} is to identify the crossover region in $p$ that will later be compared with spectral changes:
 \begin{figure}[H]
 \centering
 \begin{subfigure}{0.49\linewidth}
@@ -372,23 +369,26 @@ To establish a baseline for our spectral analysis, Fig.~\ref{fig:rewired_spectra
 \centerline{
 \begin{subfigure}{0.32\linewidth}
     \includegraphics[width=1\linewidth]{figures/with_examples_1}
+    \caption{$p = 0.01$}
 \end{subfigure}
 \begin{subfigure}{0.32\linewidth}
     \includegraphics[width=1\linewidth]{figures/with_examples_2}
+    \caption{$p = 0.1$}
 \end{subfigure}
 \begin{subfigure}{0.32\linewidth}
     \includegraphics[width=1\linewidth]{figures/with_examples_3}
+    \caption{$p = 0.3$}
 \end{subfigure}
 }
-\caption{Representative Liouvillian spectra for rewired $10\times 10$ lattices at increasing disorder levels ($p=0.01$, $p=0.1$, $p=0.3$). At weak disorder ($p=0.01$) the spectrum retains the structured, near-degenerate branches inherited from the lattice symmetry; increasing the rewiring probability lifts these degeneracies and progressively smears the spectral branches. The eigenvalues closest to zero (rightmost points) correspond to the slowest relaxation modes.}
+\caption{Representative Liouvillian spectra for rewired $10\times 10$ lattices at increasing disorder levels ($p=0.01$, $p=0.1$, $p=0.3$). Top panels show the rewired $10\times 10$ lattices (with rewired links and their endpoint nodes highlighted in orange), and bottom panels show the corresponding Liouvillian eigenvalue spectra. At weak disorder ($p=0.01$) the spectrum retains the structured, near-degenerate branches inherited from the lattice symmetry; increasing the rewiring probability lifts these degeneracies and progressively smears the spectral branches. The eigenvalues closest to zero (rightmost points) correspond to the slowest relaxation modes.}
 \label{fig:rewired_spectra}
 \end{figure}
 
 
 \subsection{Analysis of Slow Modes}
-We find that the first few modes, located closest to zero on the real axis, govern the system's long-term dynamics. Note that while these are conventionally the "slowest" decaying modes, they determine the convergence speed.
+We find that the first few modes, located closest to zero on the real axis, govern the system's long-term dynamics. Note that while these are conventionally the ``slowest'' decaying modes, they determine the convergence speed.
 
-To elucidate the system's response to disorder, for every realization we identify the slowest non-trivial mode $\lambda_1$ as the eigenvalue with the largest real part. Depending on the realization, this mode is either purely real or belongs to an oscillating complex-conjugate family ($\operatorname{Im}\lambda_1 \neq 0$) inherited from the relaxation-rate groups of the regular lattice. All statistics are collected over 30 independent graph realizations for each $p$; the resulting relaxation rate is shown in Fig.~\ref{fig:modes_log_scale}(a).\
+To elucidate the system's response to disorder, for every realization we identify the slowest non-trivial mode $\lambda_1$ as the eigenvalue with the largest real part. Depending on the realization, this mode is either purely real or belongs to an oscillating complex-conjugate family ($\operatorname{Im}\lambda_1 \neq 0$) inherited from the relaxation-rate groups of the regular lattice. All statistics are collected over 30 independent graph realizations at each $p$ (reusing the fixed seed set $0\text{--}29$ across the $p$-grid); the resulting relaxation rate is shown in Fig.~\ref{fig:modes_log_scale}(a).\
 
 For a detailed analysis across multiple orders of magnitude of $p$, Fig.~\ref{fig:modes_log_scale} presents the mean relaxation rate of the slowest mode, the fraction of realizations in which this mode oscillates, the oscillation frequency of that subensemble, and the separation $\Delta$ between the two slowest \emph{distinct} relaxation rates.
 
@@ -414,11 +414,11 @@ For a detailed analysis across multiple orders of magnitude of $p$, Fig.~\ref{fi
     \caption{slow-mode separation $\operatorname{Re}(\lambda_1-\lambda_2)$}
 \end{subfigure}
 
-\caption{Statistics of the slowest non-trivial Liouvillian mode versus the rewiring probability $p$ (log scale) for a $10 \times 10$ lattice; for each realization the mode is identified by the largest $\operatorname{Re}\,\lambda$. \textbf{(a)} Mean relaxation rate $\operatorname{Re}(\lambda_1)$; the conventional Liouvillian relaxation gap is $-\operatorname{Re}(\lambda_1)$. \textbf{(b)} Fraction of realizations whose slowest mode is oscillating ($\operatorname{Im}\lambda_1 \neq 0$): this fraction falls below one half near $p\approx4\times10^{-3}$, and no oscillating slowest mode is observed in the sampled ensemble for $p\gtrsim2\times10^{-2}$. \textbf{(c)} Mean oscillation frequency $|\operatorname{Im}(\lambda_1)|$ over the oscillating subensemble; points are shown only when at least two oscillating realizations are available. \textbf{(d)} Separation between the two slowest \emph{distinct} relaxation rates, $\Delta = \operatorname{Re}(\lambda_1) - \operatorname{Re}(\lambda_2)$; individual-mode differences are not used when several modes share the same $\operatorname{Re}(\lambda)$. Error bars: $\pm 1$ standard deviation over 30 realizations in (a), (c), (d); binomial standard error in (b).}
+\caption{Statistics of the slowest non-trivial Liouvillian mode versus the rewiring probability $p$ (log scale) for a $10 \times 10$ lattice; for each realization the mode is identified by the largest $\operatorname{Re}\,\lambda$. \textbf{(a)} Mean relaxation rate $\operatorname{Re}(\lambda_1)$; the conventional Liouvillian relaxation gap is $-\operatorname{Re}(\lambda_1)$. \textbf{(b)} Fraction of realizations whose slowest mode is oscillating ($\operatorname{Im}\lambda_1 \neq 0$): this fraction falls below one half near $p\approx4\times10^{-3}$, and no oscillating slowest mode is observed in the sampled ensemble for $p\gtrsim2\times10^{-2}$ (the $90\%$ plateau at $p = 10^{-4}$ reflects $3/30$ common-seed realizations, seeds $0, 14, 16$, that already undergo one edge rewiring, compared with $100\%$ on the exact regular lattice $p = 0$). \textbf{(c)} Mean oscillation frequency $|\operatorname{Im}(\lambda_1)|$ over the oscillating subensemble; points are shown only when at least two oscillating realizations are available. \textbf{(d)} Separation between the two slowest \emph{distinct} relaxation rates, $\Delta = \operatorname{Re}(\lambda_1) - \operatorname{Re}(\lambda_2)$; individual-mode differences are not used when several modes share the same $\operatorname{Re}(\lambda)$. Error bars: $\pm 1$ standard deviation over 30 realizations in (a), (c), (d); binomial standard error in (b). Because $\Delta \ge 0$ is right-skewed, symmetric $\pm 1$ standard-deviation bars in (d) can extend below zero.}
 \label{fig:modes_log_scale}
 \end{figure}
 We observe the following. First, at very weak disorder, up to approximately $p=4\times10^{-3}$, the slowest mode is predominantly a member of the oscillating family inherited from the regular lattice ($|\operatorname{Im}\lambda_1| \approx 0.24$). Its fraction then decreases rapidly, and no oscillating slowest mode is observed in the sampled ensemble beyond approximately $2\times10^{-2}$ (panel~b). Second, the mean relaxation rate is \textbf{non-monotonic}: $|\operatorname{Re}(\lambda_1)|$ initially grows with disorder, corresponding to a mild ensemble-averaged \emph{acceleration}, and then decreases toward the random-graph limit, corresponding to a \textbf{slowing down} of the slowest mode. Individual configurations hosting significantly slower localized modes emerge with increasing probability and dominate the ensemble average, which is accompanied by the sharp growth of the realization-to-realization scatter visible in panel~(a).
-\textcolor{green}{Rather than constituting the Mpemba effect itself---which strictly refers to the anomalous crossing of relaxation trajectories for specific initial states---this spectral phenomenon represents a \textbf{topology-induced slow-mode localization}. By structurally isolating the slowest relaxation channels, this topological transition geometrically assists in the preparation of initial states that bypass these slow channels, thereby facilitating what we term the \textbf{topologically assisted Quantum Mpemba effect}.}
+Rather than constituting the ME itself---which strictly refers to the anomalous crossing of relaxation trajectories for specific initial states---this spectral phenomenon represents a \textbf{topology-induced slow-mode localization}. By structurally isolating the slowest relaxation channels, this topological transition geometrically assists in the preparation of initial states that bypass these slow channels, thereby facilitating what we term the \textbf{topologically assisted Quantum Mpemba effect}.
 
 We confirmed the presence of a similar effect for different dimensions of the square lattice (not shown).
 
@@ -429,10 +429,10 @@ We confirmed the presence of a similar effect for different dimensions of the sq
 
 To quantify the spatial extent of the eigenmodes, let us consider the Inverse Participation Ratio (IPR)~\cite{farkas},
 which characterizes the degree of population-sector localization of the eigenvectors. In the mode matrix $\operatorname{Mat}(v_k)$, we retain only the diagonal components, as we are concerned solely with populations. Throughout this section, ``localization'' therefore refers specifically to localization of this diagonal component; the off-diagonal coherence sector is not included in the IPR or community-overlap measures.
-Within an exactly degenerate eigenspace individual eigenvectors are defined only up to a basis rotation, so all localization measures below are evaluated for the distinct relaxation-rate groups $k'$ introduced in Sec.~7.2: the diagonal weight of a group is computed from an orthonormal basis $\{q_k\}$ of the span of its eigenvectors, $d_i = \sum_k |(\operatorname{Mat} q_k)_{ii}|^2$, a quantity invariant under intra-group basis rotations that reduces to $|(\operatorname{Mat} v_k)_{ii}|^2$ for a non-degenerate mode.
+Within an exactly degenerate eigenspace individual eigenvectors are defined only up to a basis rotation, so all localization measures below are evaluated for the distinct relaxation-rate groups $k'$ introduced in Sec.~4: the diagonal weight of a group is computed from an orthonormal basis $\{q_k\}$ of the span of its eigenvectors, $d_i = \sum_k |(\operatorname{Mat} q_k)_{ii}|^2$, a quantity invariant under intra-group basis rotations that reduces to $|(\operatorname{Mat} v_k)_{ii}|^2$ for a non-degenerate mode.
 We then calculate:
 \begin{equation}
-IPR(k)=\frac{\sum_{i=1}^N |\rho_{k_{ii}}|^4}{(\sum_{i=1}^N |\rho_{k_{ii}}|^2)^2}
+\mathrm{IPR}(k)=\frac{\sum_{i=1}^N |(\operatorname{Mat} v_k)_{ii}|^4}{\left(\sum_{i=1}^N |(\operatorname{Mat} v_k)_{ii}|^2\right)^2}
 \label{eq:IPR}
 \end{equation}
 Here, the denominator serves as a normalization factor, ensuring that the IPR value ranges from $1/N$ (for a mode whose diagonal weight is uniformly distributed across all sites) to $1$ (for a mode whose diagonal weight is concentrated at a single site). Consequently, a decrease in this parameter corresponds to a greater delocalization of the mode. To quantitatively trace the structural evolution of the states, we plot the average IPR for the three slowest distinct relaxation-rate groups as a function of the rewiring probability $p$, as shown in Fig.~\ref{fig:ipr_graphs}.
@@ -452,7 +452,7 @@ Here, the denominator serves as a normalization factor, ensuring that the IPR va
     \caption{group $k'=3$}
 \end{subfigure}
 }
-\caption{Dependence of the IPR, defined in Eq.~(\ref{eq:IPR}) with the invariant group weight $d_i$, on the rewiring probability $p$ (log. scale) for the three slowest distinct relaxation-rate groups ($k'=1, 2, 3$) in a $10 \times 10$ lattice. Error bars: $\pm 1$ standard deviation over 30 network realizations. All three groups become more localized with increasing disorder; the leading group shows the strongest growth --- from $\mathrm{IPR} \approx 0.018$ (an extended state inherited from the regular-lattice relaxation-rate group) to $\approx 0.22$ at $p=1$ --- while the subordinate groups localize more weakly.}
+\caption{Dependence of the IPR, defined in Eq.~(\ref{eq:IPR}) with $d_i$ replacing $|(\operatorname{Mat} v_k)_{ii}|^2$, on the rewiring probability $p$ (log. scale) for the three slowest distinct relaxation-rate groups ($k'=1, 2, 3$) in a $10 \times 10$ lattice. Error bars: $\pm 1$ standard deviation over 30 network realizations (for these right-skewed distributions bounded by $\mathrm{IPR} \ge 1/N = 0.01$, symmetric $\pm 1\sigma$ bars can extend below $0.01$). All three groups become more localized with increasing disorder; the leading group shows the strongest growth --- from $\mathrm{IPR} \approx 0.018$ at $p = 10^{-4}$ (elevated above the exact $p = 0$ regular-lattice value $\mathrm{IPR} \approx 0.0137$ by the same $3/30$ rewired common-seed graphs as in Fig.~\ref{fig:modes_log_scale}(b)) to $\approx 0.22$ at $p=1$ --- while the subordinate groups localize more weakly.}
 \label{fig:ipr_graphs}
 \end{figure}
 It is worth noting the distinct behavior of the leading group in Fig.~\ref{fig:ipr_graphs}: across the crossover region its IPR exceeds that of the subordinate groups by up to a factor of two, and the steep growth of its localization occurs over the same broad rewiring range as the path-length crossover identified earlier.
@@ -465,13 +465,13 @@ For each Liouvillian eigenmode, we measure its concentration within the identifi
 As established previously, the physical meaning of population distribution is carried by the diagonal of the reconstructed mode matrix $\operatorname{Mat}(v_k)$. We define the ``mass'' of the mode at site $i$ as $|\operatorname{Mat}(v_k)_{ii}|^2$.
 The total diagonal ``mass'' of the mode, which serves as the normalization denominator in Eq.~(\ref{eq:over_lap}), is:
 \begin{equation}
-TotalMass(k)=\sum_{i=1}^N|Mat(v_k)_{ii}|^2
+\operatorname{TotalMass}(k)=\sum_{i=1}^N|\operatorname{Mat}(v_k)_{ii}|^2
 \label{eq:total_mass}
 \end{equation}
 
 The Overlap of mode $k$ with community $C_m$ is defined as the fraction of its total mass located within that community:
 \begin{equation}
-Overlap(k, C_m)=\frac{\sum_{i \in C_m}|Mat(v_k)_{ii}|^2}{TotalMass(k)} \ \ \in [0,1]
+\operatorname{Overlap}(k, C_m)=\frac{\sum_{i \in C_m}|\operatorname{Mat}(v_k)_{ii}|^2}{\operatorname{TotalMass}(k)} \ \ \in [0,1]
 \label{eq:over_lap}
 \end{equation}
 \begin{itemize}
@@ -498,14 +498,14 @@ To observe the evolution of this structural localization, we calculate the maxim
 \label{fig:community_overlap}
 \end{figure}
 
-As depicted in Fig.~\ref{fig:community_overlap}, for the regular lattice structure ($p \to 0$), the slow-mode groups are distributed across several symmetry-related regions, and the community overlap is small (${\approx}0.2$). During the crossover, the network locally "breaks down" and connects to distant nodes while retaining local density inherited from the lattice, and the overlap of all three groups grows through the path-length crossover. For the subordinate groups ($k'=2, 3$) the growth is moderate, and only the third group hints at a decline as $p \to 1$, within the realization scatter.\
+As depicted in Fig.~\ref{fig:community_overlap}, for the regular lattice structure ($p \to 0$), the slow-mode groups are distributed across several symmetry-related regions, and the community overlap is small (${\approx}0.2$). During the crossover, the network locally ``breaks down'' and connects to distant nodes while retaining local density inherited from the lattice, and the overlap of all three groups grows through the path-length crossover. For the subordinate groups ($k'=2, 3$) the growth is moderate, and only the third group hints at a decline as $p \to 1$, within the realization scatter.\
 
 The leading group, however, stands out, indicating the re-emergence of the previously observed \textbf{topology-induced slow-mode localization}.\\
-Its overlap grows monotonically and then reaches a plateau (${\approx}0.6$). Rather than being a strictly quantum anomaly, this behavior represents a fundamental feature of the Liouvillian dynamics in the present dephasing quantum-walk model, sharing structural similarities with the localization of slow relaxation modes in classical diffusion on heterogeneous networks~\rev{\cite{Hata2017,Mulken2011}}. As $p$ increases, particular network regions support increasingly concentrated slow-mode weight, and the modes associated with these regions become the slowest decay channels of the system.
+Its overlap grows monotonically and then reaches a plateau (${\approx}0.6$). Rather than being a strictly quantum anomaly, this behavior represents a fundamental feature of the Liouvillian dynamics in the present dephasing quantum-walk model, sharing structural similarities with the localization of slow relaxation modes in classical diffusion on heterogeneous networks~\cite{Hata2017,Mulken2011}. As $p$ increases, particular network regions support increasingly concentrated slow-mode weight, and the modes associated with these regions become the slowest decay channels of the system.
 
-The observed population-sector localization of the slowest mode motivates an examination of its role in the relaxation dynamics. According to the theory of the spectral Mpemba effect, a condition for accelerated relaxation is the ability to prepare an initial state that weakly excites (or "darkens") the slowest mode while strongly interacting with faster modes.\\
+The observed population-sector localization of the slowest mode motivates an examination of its role in the relaxation dynamics. According to the theory of the spectral Mpemba effect, a condition for accelerated relaxation is the ability to prepare an initial state that weakly excites (or ``darkens'') the slowest mode while strongly interacting with faster modes.\\
 
-For delocalized modes (as in a regular lattice), such "darkening" generally requires interference tuning of amplitudes across the network. In disordered networks, the population-sector concentration of mode $v_1$ motivates a \textbf{spectrally informed spatial construction of excitation}, but it does not by itself determine local excitability because the latter is governed by the left eigenvectors. We therefore \textbf{shift from analyzing the internal right-mode structure to directly calculating the response to local perturbations}.
+For delocalized modes (as in a regular lattice), such ``darkening'' generally requires interference tuning of amplitudes across the network. In disordered networks, the population-sector concentration of mode $v_1$ motivates a \textbf{spectrally informed spatial construction of excitation}, whereas in general non-Hermitian Liouvillians local excitability is governed by the left eigenvectors. We therefore \textbf{shift from analyzing the internal right-mode structure to directly calculating the response to local perturbations}. (As shown in Sec.~\ref{sec:classical_analysis} and Appendix~\ref{app:classical_derivations}, for the complex-symmetric generator $L^\top = L$ of Eq.~(\ref{eq:L}), isolated non-degenerate modes satisfy $B(k,i) = K_k |\operatorname{Mat}(v_k)_{ii}|^2$, where the site-independent Petermann factor $K_k \ge 1$ cancels in the single-mode ratio of Eq.~(\ref{eq:heuristic_score}) while setting the relative inter-mode amplitude scale across Figs.~\ref{fig:excib_maps_represent}--\ref{fig:step1}; left and right eigenvectors remain essential in degenerate or near-exceptional-point subspaces and for asymmetric generators $L^\top \neq L$.)
 
 \subsection{Mode-Resolved State Brightness}
 Let us now establish the notion of mode brightness. The brightness of a mode $v_k$ is not determined by the mode alone; it is a \textbf{relational property} that characterizes the coupling of the mode to a specific class of initial states (or perturbations).
@@ -525,7 +525,7 @@ Since for $k > 0$ the left eigenvector $\langle\langle\sigma_k|$ is orthogonal t
     \label{eq:B_k_i}
     \end{equation}
 
-We define "dark" and "bright" modes as follows:
+We define ``dark'' and ``bright'' modes as follows:
 \begin{itemize}
     \item A mode $v_k$ is termed \textbf{globally bright} if its local excitability $B(k, i)$ is significant for the majority of sites $i$.
     \item A mode $v_k$ is termed \textbf{geometrically dark} if its local excitability $B(k, i)$ is significant only for a small subset of sites and negligible for all others.
@@ -538,14 +538,14 @@ We illustrate these mode-resolved excitability profiles for a representative gra
 \subsection{Visualization of Excitability Maps}
 For the subsequent spatial visualization, we fix the rewiring probability at $p=0.15$ as a representative intermediate-disorder value. This choice is not presented as a uniquely defined transition point; it provides a common working topology on which the slow-mode separation, population-sector localization, and local excitability can be examined together.\
 
-To visualize the spatial structure, we construct a local excitability map by calculating the value $B(k, i)$ for each site $i$ according to Eq.~(\ref{local_excitability}). Since the specific network topology is random for a fixed rewiring probability $p$, we generate a statistical ensemble of graph realizations. From this set, a ``typical representative'' is selected. As the selection criterion, we use the median average shortest path length $L_{avg}$ of the ensemble. This specific metric is chosen not because of any \textit{a priori} correlation with quantum relaxation dynamics, but because it is a fundamental macroscopic descriptor of networks. By targeting the $L_{avg}$, we ensure that the selected graph possesses a generic, statistically representative topology.
+To visualize the spatial structure, we construct a local excitability map by calculating the value $B(k, i)$ for each site $i$ according to Eq.~(\ref{local_excitability}). Since the specific network topology is random for a fixed rewiring probability $p$, we generate a statistical ensemble of graph realizations. From this set, a ``typical representative'' is selected. As the selection criterion, we use the median average shortest path length $L_{avg}$ of the ensemble (Fig.~\ref{fig:lavg_selection}). This specific metric is chosen not because of any \textit{a priori} correlation with quantum relaxation dynamics, but because it is a fundamental macroscopic descriptor of networks. By targeting the $L_{avg}$, we ensure that the selected graph possesses a generic, statistically representative topology (Fig.~\ref{fig:excib_maps_represent}).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centerline{\includegraphics[width=\linewidth]{figures/Task_B_Strict_Layout_Fixed_test_p_0_ENG15_edited_part1}}
-    \caption{Statistical distribution of the average shortest path length ($L_{avg}$) used to select a representative network topology at a fixed $p=0.15$. The horizontal axis represents the topological metric $L_{avg}$, the vertical axis displays the frequency of occurrences across an ensemble of randomly generated graph realizations ($N_{\mathrm{ens}} = 2000$). The red dashed vertical line marks the median of the distribution. Selecting the network realization closest to this median ensures that the subsequent spatial excitability analysis (Fig.~\ref{fig:excib_maps_represent}) is performed on a typical architecture, thereby avoiding statistically anomalous configurations.}
+    \caption{Statistical distribution of the average shortest path length ($L_{avg}$) used to select a representative network topology at a fixed $p=0.15$. The horizontal axis represents the topological metric $L_{avg}$, the vertical axis displays the frequency of occurrences across an ensemble of randomly generated graph realizations ($N_{\mathrm{ens}} = 2000$). The orange dashed vertical line marks the median of the distribution. Selecting the network realization closest to this median ensures that the subsequent spatial excitability analysis (Fig.~\ref{fig:excib_maps_represent}) is performed on a typical architecture, thereby avoiding statistically anomalous configurations.}
     \label{fig:lavg_selection}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centerline{\includegraphics[width=\linewidth]{figures/Task_B_Strict_Layout_Fixed_test_p_0_ENG15_edited_part2}}
     \caption{Spatial maps of local excitability $B(k, i)$ (Eq.~\ref{eq:B_k_i}) for the first three non-trivial relaxation modes ($k=1, 2, 3$) on a rewired $10 \times 10$ lattice ($p = 0.15$). Each lattice node represents a waveguide site. All three panels share a common color scale to enable direct quantitative comparison across modes: bright (yellow/green) nodes strongly couple to the respective mode upon local single-photon injection, whereas dark (purple/black) nodes are effectively decoupled from the mode.}
     \label{fig:excib_maps_represent}
@@ -558,14 +558,14 @@ To visualize the spatial structure, we construct a local excitability map by cal
 
 As established in the previous section, topological disorder can induce a pronounced population-sector localization of the slowest relaxation mode ($k=1$). For the selected network, the independently calculated excitability map $B(1,i)$ exhibits a small bright region and an extended dark background. This mode-resolved spatial contrast makes it possible to construct initial states with tailored relaxation rates using a spectrally informed spatial approach.
 
-In this section, we propose a deterministic heuristic algorithm that leverages the local excitability map $B(1,i)$ to construct a pair of diagonal (incoherent) initial density matrices exhibiting a pronounced Quantum Mpemba Effect. \textcolor{dark-green}{We present this algorithm as a proof-of-concept demonstration.} Rather than seeking the exact mathematical cancellation of the slowest mode projection ($c_1 \equiv 0$, which defines the strict 'Strong Mpemba' condition), our objective is to engineer a robust, \textcolor{dark-green}{physically observable and statistically exceptional} effect. For illustrative purposes and computational efficiency in extensive ensemble benchmarks, all algorithmic steps and benchmarks are presented for a selected representative $6 \times 6$ network at a rewiring probability $p=0.15$; the linear dimension of the Liouvillian matrix scales as $N^2$.
+In this section, we propose a deterministic heuristic algorithm that leverages the local excitability map $B(1,i)$ to construct a pair of diagonal (incoherent) initial density matrices exhibiting a pronounced Quantum Mpemba Effect. We present this algorithm as a proof-of-concept demonstration. Rather than seeking the exact mathematical cancellation of the slowest mode projection ($c_1 \equiv 0$, which defines the strict `Strong Mpemba' condition), our objective is to engineer a robust, physically observable and statistically exceptional effect. For illustrative purposes and computational efficiency in extensive ensemble benchmarks, all algorithmic steps and benchmarks are presented for a selected representative $6 \times 6$ network at a rewiring probability $p=0.15$; the linear dimension of the Liouvillian matrix scales as $N^2$.
 
-To examine the Mpemba effect, we refer to the state that is initially further from equilibrium as 'hot', since it relaxes more quickly, and to the state that is initially closer to equilibrium but relaxes more slowly as 'cold'.
+To examine the Mpemba effect, we refer to the state that is initially further from equilibrium as `hot', since it relaxes more quickly, and to the state that is initially closer to equilibrium but relaxes more slowly as `cold'.
 
 \subsection{Step 1: Spectral analysis}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\linewidth]{figures/Step1_Three_Modes}
+    \includegraphics[width=\linewidth]{figures/Step1_Three_Modes}
     \caption{Spatial maps of local excitability $B(k, i)$ for the first three non-trivial relaxation modes on the selected $6 \times 6$ test lattice ($p = 0.15$). The color mapping and node representation conventions strictly follow those detailed in Fig.~\ref{fig:excib_maps_represent}. All three modes exhibit spatially nonuniform excitability profiles; the state-engineering algorithm uses only the directly calculated contrast of the fundamental-mode map $B(1,i)$.}
     \label{fig:step1}
 \end{figure}
@@ -573,12 +573,12 @@ The foundation of our algorithm is the spatial inhomogeneity of the system's res
 
 Figure~\ref{fig:step1} illustrates these spatial excitability profiles. All three modes exhibit mode-dependent spatial concentration. For the fundamental mode ($k=1$), a small set of strongly coupled bright sites is separated from a broad background of weakly coupled dark sites. Our state-engineering protocol relies exclusively on this directly calculated excitability map.
 
-\subsection{Step 2: Selection hot state (Dark node)}
-To construct the 'hot' state, we find the darkest node on the map (the node that the least excites the first, slowest mode) and inject a photon into this node. The density matrix of the 'hot' state is a matrix with a single unit on the diagonal and all other elements equal to zero.
+\subsection{Step 2: Selection of the hot state (Dark node)}
+To construct the `hot' state, we find the darkest node on the map (the node that least excites the first, slowest mode) and inject a photon into this node (Fig.~\ref{fig:step_hot_cold_selection}(a)). The density matrix of the `hot' state is a matrix with a single unit on the diagonal and all other elements equal to zero.
 
-\subsection{Step 3: Selection cold state (Mix of bright nodes)}
+\subsection{Step 3: Selection of the cold state (Mix of bright nodes)}
 
-To construct the 'cold' state, we select an integer $M$ ($2 \le M \le n^2/2$) and build a phase-compatible set $S_M$ of $M$ bright nodes. Starting from the node with the largest $|c_1(j)|$, nodes are added greedily: at each step we choose the node that maximizes the modulus of the accumulated coefficient $|\sum_{j\in S_M}c_1(j)|$. The 'cold' state is then formed as an incoherent, equally weighted statistical mixture,
+To construct the `cold' state, we select an integer $M$ ($2 \le M \le n^2/2$) and build a phase-compatible set $S_M$ of $M$ bright nodes. Starting from the node with the largest $|c_1(j)|$, nodes are added greedily: at each step we choose the node that maximizes the modulus of the accumulated coefficient $|\sum_{j\in S_M}c_1(j)|$. The `cold' state is then formed as an incoherent, equally weighted statistical mixture,
 \begin{equation}
     \rho_{\mathrm{cold}}(S_M)=\frac{1}{M}\sum_{j\in S_M}|j\rangle\langle j|,
     \qquad
@@ -589,33 +589,32 @@ Thus, the selection uses the complex coefficients themselves rather than only th
 
 To determine the optimal number of bright nodes $M$, we evaluate the candidate mixtures using a heuristic objective function:
 \begin{equation}
-    Score(S_M) = \abs{\frac{c_1^{\mathrm{cold}}(S_M)}{c_1^{\mathrm{hot}}}}^2\cdot\abs{D_{\mathrm{hot}}-D_{\mathrm{cold}}(S_M)}.
+    \operatorname{Score}(S_M) = \abs{\frac{c_1^{\mathrm{cold}}(S_M)}{c_1^{\mathrm{hot}}}}^2\cdot\abs{D_{\mathrm{hot}}-D_{\mathrm{cold}}(S_M)}.
     \label{eq:heuristic_score}
 \end{equation}
-This scoring formula acts as a balance between two fundamental requirements for a macroscopic QME. The first multiplier (the ratio of squared projections) enforces the spectral condition: the 'cold' state must strongly excite the slowest relaxation channel, while the 'hot' state remains essentially 'dark' to it. The second multiplier acts as a crucial geometric regularizer. It ensures that the selected states start sufficiently far apart in the relative entropy metric space ($\Delta D(0) > 0$), preventing the algorithm from converging to trivially close states that would yield physically meaningless, instantaneous micro-crossings.
+This scoring formula acts as a balance between two fundamental requirements for a macroscopic QME. The first multiplier (the ratio of squared projections) enforces the spectral condition: the `cold' state must strongly excite the slowest relaxation channel, while the `hot' state remains essentially `dark' to it. The second multiplier acts as a crucial geometric regularizer. It ensures that the selected states start sufficiently far apart in relative entropy ($\Delta D(0) > 0$), preventing the algorithm from converging to trivially close states that would yield physically meaningless, instantaneous micro-crossings (Fig.~\ref{fig:step_hot_cold_selection}(b)).
 
 \begin{figure}[H]
-\centerline{
-\begin{subfigure}{0.45\linewidth}
+\centering
+\begin{subfigure}[t]{0.48\linewidth}
     \centering
-    \includegraphics[width=0.8\linewidth]{figures/final_hot_state}
-    \caption{"Hot" state (Darkest node)}
+    \includegraphics[width=\linewidth]{figures/final_hot_state}
+    \caption{``Hot'' state (Darkest node)}
 \end{subfigure}
 \hfill
-\begin{subfigure}{0.45\linewidth}
+\begin{subfigure}[t]{0.48\linewidth}
     \centering
-    \includegraphics[width=0.8\linewidth]{figures/final_cold_state}
-    \caption{"Cold" state ($M=3$ phase-compatible bright nodes)}
+    \includegraphics[width=\linewidth]{figures/final_cold_state}
+    \caption{``Cold'' state ($M=3$ phase-compatible bright nodes)}
 \end{subfigure}
-}
-\caption{Deterministic selection of the Mpemba pair based on the $k=1$ excitability map from Fig.~\ref{fig:step1}. \textbf{(A)} The localized "hot" state is placed at the darkest node (red outline), minimizing its interaction with the slow mode. \textbf{(B)} The mixed "cold" state is distributed across the phase-compatible set of $M=3$ bright nodes (blue outlines) selected by Eq.~(\ref{eq:cold_state_selection}); for this network the phase-aware rule retains the same three-node control state.}
+\caption{Deterministic selection of the Mpemba pair based on the $k=1$ excitability map from Fig.~\ref{fig:step1}. \textbf{(a)} The localized ``hot'' state is placed at the darkest node (red outline), minimizing its interaction with the slow mode. \textbf{(b)} The mixed ``cold'' state is distributed across the phase-compatible set of $M=3$ bright nodes (blue outlines) selected by Eq.~(\ref{eq:cold_state_selection}); for this network the phase-aware rule retains the same three-node control state.}
 \label{fig:step_hot_cold_selection}
 \end{figure}
 
 \subsection{Monte Carlo Benchmark and Applicability Limits}
-\textcolor{dark-green}{Defining a universal, cross-system metric for the 'strength' of the QME remains a non-trivial challenge in open quantum systems, since absolute trajectory crossing times ($t^*$) are highly sensitive to the initial distance gap between states.} Since evaluating absolute optimality is hindered by this dependence, we assess the efficacy of the proposed deterministic algorithm by benchmarking it against a random Monte Carlo search within the fixed $6 \times 6$ network topology.
+Defining a universal, cross-system metric for the `strength' of the QME remains a non-trivial challenge in open quantum systems, since absolute trajectory crossing times ($t^*$) are highly sensitive to the initial distance gap between states. Since evaluating absolute optimality is hindered by this dependence, we assess the efficacy of the proposed deterministic algorithm by benchmarking it against a random Monte Carlo search within the fixed $6 \times 6$ network topology.
 
-To ensure a physically meaningful comparison, we generated an ensemble of random pairs of diagonal density matrices whose population vectors were sampled from a uniform Dirichlet distribution, $\boldsymbol{\pi} \sim \mathrm{Dirichlet}(1, \dots, 1)$, ensuring unbiased coverage of the probability simplex. To discard trivial micro-crossings between states starting infinitesimally close, we applied a gap filter: the initial relative-entropy gap of a pair was required to be at least 10\% of the gap engineered by our algorithm, yielding an ensemble of $N_{\mathrm{adm}}=30\,000$ admissible pairs. For each pair, $D(t)$ was evaluated on $t\in[0,200]$ with step $\Delta t=0.5$, and the first crossing time $t^*$ was obtained by linear interpolation at the first sign change of $D_{\mathrm{cold}}(t)-D_{\mathrm{hot}}(t)$; unresolved crossings beyond $t=160$ were omitted.
+To ensure a physically meaningful comparison, we generated an ensemble of random pairs of diagonal density matrices whose population vectors were sampled from a uniform Dirichlet distribution, $\boldsymbol{\pi} \sim \mathrm{Dirichlet}(1, \dots, 1)$, ensuring unbiased coverage of the probability simplex (at $N = 36$ this uniform prior concentrates in the interior of the simplex, i.e., delocalized mixtures with mean distance $\mathbb{E}[D] \approx 0.41$, rather than sparse few-site states). To discard trivial micro-crossings between states starting infinitesimally close, we applied a gap filter: the initial relative-entropy gap of a pair was required to be at least 10\% of the gap engineered by our algorithm, yielding an ensemble of $N_{\mathrm{adm}}=30\,000$ admissible pairs. For each pair, $D(t)$ was evaluated on $t\in[0,200]$ with step $\Delta t=0.5$, and the first crossing time $t^*$ was obtained by linear interpolation at the first sign change of $D_{\mathrm{cold}}(t)-D_{\mathrm{hot}}(t)$; unresolved crossings beyond $t=160$ were omitted.
 
 \begin{figure}[H]
     \centering
@@ -626,7 +625,9 @@ To ensure a physically meaningful comparison, we generated an ensemble of random
 
 As illustrated in Fig.~\ref{fig:algorithm_test}, we find that the deterministically engineered pair significantly outperforms the random search: $N_{\mathrm{fast}}/N_{\mathrm{adm}}\approx1.2\%$ of the admissible random pairs achieve a faster crossing. To characterize the strength of the effect beyond the crossing time, we also evaluated, for the same ensemble, the maximal subsequent advantage $\Delta D_{\max} \equiv \max_t\,[D_{\mathrm{cold}}(t) - D_{\mathrm{hot}}(t)]$. The engineered pair crosses late in the relaxation, at $D(t^*) \approx 3.6\times10^{-3}$, and reaches $\Delta D_{\max} \approx 2.4\times10^{-4}$; these absolute values are necessarily small, since by the crossing time both trajectories are already close to equilibrium. Relative to the ensemble, however, the advantage is exceptional: only $0.14\%$ of the admissible random pairs achieve a larger $\Delta D_{\max}$ (the 99.86th percentile), while the median ensemble advantage lies at the numerical noise floor ($\sim 10^{-15}$), i.e., a typical admissible pair never overtakes at all.
 
-\textcolor{dark-green}{Finally, we note the physical limits of applicability for the proposed proof-of-concept heuristic. The current algorithm relies exclusively on the spatial excitability structure of the single fundamental mode $v_1$. Consequently, its validity is contingent upon the network possessing a strongly concentrated fundamental-mode excitability profile and a distinct eigenvalue gap separating this mode from the rest of the spectrum. In arbitrary random ensembles, topological fluctuations can lead to quasi-degeneracies ($\lambda_1 \approx \lambda_2$) or delocalization of the fundamental-mode excitability, which would necessitate accounting for higher-order relaxation channels. The generalization of this mode-resolved spatial approach to multi-mode heuristics across broad topological ensembles remains a subject for future investigation.}
+Finally, we note the physical limits of applicability for the proposed proof-of-concept heuristic. The current algorithm relies exclusively on the spatial excitability structure of the single fundamental mode $v_1$. Consequently, its validity is contingent upon the network possessing a strongly concentrated fundamental-mode excitability profile and a distinct eigenvalue gap separating this mode from the rest of the spectrum. In arbitrary random ensembles, topological fluctuations can lead to quasi-degeneracies ($\lambda_1 \approx \lambda_2$) or delocalization of the fundamental-mode excitability, which would necessitate accounting for higher-order relaxation channels. The generalization of this mode-resolved spatial approach to multi-mode heuristics across broad topological ensembles remains a subject for future investigation.
+
+\input{sections/classical_analysis}
 % \section{Future Work}
 
 % \begin{itemize}
@@ -640,7 +641,7 @@ As illustrated in Fig.~\ref{fig:algorithm_test}, we find that the deterministica
 % \end{itemize}
 
 
-\section{Conclusion}
+\section{Conclusion}\label{sec:conclusion}
 
 We have presented a systematic study of the Quantum Mpemba effect
 in networks of coupled optical waveguides, progressing from regular
@@ -660,9 +661,9 @@ Introducing topological disorder via a Watts--Strogatz-type
 edge-rewiring procedure, we track the evolution of the relaxation
 spectrum across the lattice-to-random crossover. We establish three
 key findings. First, the relaxation rate of the slowest mode
-$\mathrm{Re}\,\lambda_1$ \rev{is non-monotonic in the rewiring
+$\mathrm{Re}\,\lambda_1$ is non-monotonic in the rewiring
 probability: its magnitude first grows, peaking near $p \approx 0.03$,
-and then decreases toward the random-graph limit}, indicating that certain disordered configurations
+and then decreases toward the random-graph limit, indicating that certain disordered configurations
 host anomalously slow relaxation channels---a spectral phenomenon we identify as topology-induced population-sector localization of the slow mode. Second, the Inverse Participation
 Ratio and the community-overlap analysis demonstrate that the diagonal component of the slowest
 mode becomes strongly concentrated within a small subset of network nodes. The corresponding
@@ -673,7 +674,7 @@ suppressed overlap with the slowest relaxation channel.
 
 Building on these observations, we formulated a deterministic
 heuristic algorithm for constructing pairs of initial diagonal density
-matrices that maximize the Mpemba effect on a given disordered
+matrices that exhibit a pronounced ME on a given disordered
 network. The algorithm places the ``hot'' (far-from-equilibrium,
 fast-relaxing) state at the node with the smallest local excitability
 for the first mode, and distributes the ``cold''
@@ -686,9 +687,11 @@ lattice at $p = 0.15$ confirmed that only about $1.2\%$ of them
 achieve a faster crossing than the algorithmically engineered pair,
 validating the approach as a proof of concept.
 
+Benchmarking these results against the strong-dephasing classical Markov walk on the same graphs (Sec.~\ref{sec:classical_analysis}) separates shared spectral mechanisms---the engineered disordered-network crossing and slow-mode localization---from coherent weak-dephasing features absent in classical diffusion, namely the regular-lattice $(2,5)$ crossing, oscillating slow modes, modal non-normality, and the weak-disorder rate peak near $p \approx 0.03$. Meanwhile, the exact equivalence of Eq.~(\ref{eq:lindblad_elements}) with classical light in waveguides with white-noise phase fluctuations places all single-excitation predictions within classical wave optics~\cite{Longhi2024}, distinct from genuinely non-classical multi-photon Mpemba effects~\cite{Longhi2024bosonic}.
+
 Several directions for future work merit attention.
-The present analysis is restricted to incoherent (diagonal) initial
-states; extending the algorithm to coherent superpositions may
+The heuristic algorithm of Sec.~8 is restricted to incoherent (diagonal) initial
+states; extending it to coherent superpositions may
 further amplify the effect by exploiting off-diagonal interference.
 Likewise, incorporating site-resolved photon losses (beyond the
 uniform attenuation that factors out of the normalized dynamics)
@@ -700,26 +703,30 @@ of density matrices and is represented by an $N^2 \times N^2$ matrix,
 whose dense storage scales as~$N^4$.  It would also be valuable to
 investigate alternative graph families---such as scale-free,
 hierarchical, or empirical real-world networks---to assess the universality of the topology-induced population-sector mode localization.  Finally,
-the connection between the topologically assisted Quantum Mpemba effect and Liouvillian exceptional points, recently highlighted in the context
+the connection between the topologically assisted QME and Liouvillian exceptional points, recently highlighted in the context
 of trapped-ion experiments~\cite{Zhang2025}, deserves further theoretical
 exploration in the network setting.  From an experimental
 perspective, the model maps directly onto photonic mesh lattices with
-controllable dephasing~\cite{Longhi2024,Longhi2024bosonic}, suggesting that the predicted effects
+controllable dephasing~\cite{Longhi2024}, suggesting that the predicted effects
 are within reach of current integrated-photonic and fiber-loop
 platforms.
 
 \backmatter
 
 \bmhead{Acknowledgements}
-The work was financially supported by [Prioritet 2030] (project No. ...).
+Funding for this publication was generously provided by the Priority 2030 Academic Leadership Initiative, contributing to the educational work of ``Universities for a New Generation of Leaders'', a project within the framework of the federal Youth and Children program.
 
 
 \section*{Data availability}
 
-The code and data used for the numerical simulations and figure generation in this study are available on GitHub at \url{https://github.com/alpha7en/mpemba_quantum_effect}.
+The code, symbolic verification scripts, precomputed datasets, and figure generation scripts used in this study are available on GitHub at \url{https://github.com/alpha7en/mpemba_quantum_effect}\ifx\zenododoi\empty.\else\ and permanently archived on Zenodo at \href{https://doi.org/\zenododoi}{\texttt{https://doi.org/\zenododoi}}.\fi
 
 \section*{Declarations}
 \textbf{Conflict of interest.} The authors declare no conflict of interest.
+
+\begin{appendices}
+\input{sections/classical_appendix}
+\end{appendices}
 
 \bibliography{refs}
 

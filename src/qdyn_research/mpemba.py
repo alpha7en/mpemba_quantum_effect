@@ -3,9 +3,9 @@ import numpy as np
 from .metrics import entropic_distance, get_projection_coefficient
 
 
-# Mpemba search helpers used by fig_9_10_11 scripts.
+# Mpemba search helpers used by fig_9_10_11 scripts and Sec. 8 / Eq. (18).
 def find_guaranteed_mpemba_dense(left_vecs, right_vecs, n_sites, excitability_map, mode_idx=1, distance_order="C", return_history=False):
-    """Select hot/cold pair by maximizing projection ratio and score over bright-node mixtures."""
+    """Select hot/cold pair via the phase-aware greedy rule (Eq. 18) and score (Eq. 19)."""
     w_vec = left_vecs[:, mode_idx]
     v_vec = right_vecs[:, mode_idx]
 
@@ -17,7 +17,19 @@ def find_guaranteed_mpemba_dense(left_vecs, right_vecs, n_sites, excitability_ma
     c_hot = np.abs(get_projection_coefficient(w_vec, v_vec, vec_hot))
     d_hot = entropic_distance(vec_hot, n_sites, reshape_order=distance_order)
 
-    sorted_nodes = np.argsort(excitability_map)[::-1]
+    # Complex single-site projection coefficients c_1(j) for phase-aware greedy selection (Eq. 18)
+    c_sites = np.empty(n_sites, dtype=complex)
+    for node in range(n_sites):
+        rho_j = np.zeros((n_sites, n_sites), dtype=complex)
+        rho_j[node, node] = 1.0
+        c_sites[node] = get_projection_coefficient(
+            w_vec, v_vec, rho_j.flatten(order=distance_order)
+        )
+
+    first_node = int(np.argmax(np.abs(c_sites)))
+    selected = [first_node]
+    remaining = set(range(n_sites)) - {first_node}
+    accumulated = c_sites[first_node]
 
     best_ratio = -1.0
     best_score = -1.0
@@ -27,7 +39,13 @@ def find_guaranteed_mpemba_dense(left_vecs, right_vecs, n_sites, excitability_ma
     history = []
 
     for m in range(2, int(n_sites / 2) + 1):
-        chosen = sorted_nodes[:m]
+        # Greedily add the site maximizing |sum_{j in S_m} c_1(j)| (Eq. 18)
+        next_node = max(remaining, key=lambda j: abs(accumulated + c_sites[j]))
+        selected.append(next_node)
+        remaining.remove(next_node)
+        accumulated = accumulated + c_sites[next_node]
+
+        chosen = np.array(selected, dtype=int)
         rho_cold = np.zeros((n_sites, n_sites), dtype=complex)
         for node in chosen:
             rho_cold[node, node] = 1.0 / m
@@ -61,7 +79,7 @@ def find_guaranteed_mpemba_dense(left_vecs, right_vecs, n_sites, excitability_ma
 
     if best_ratio_vec is None:
         rho_def = np.zeros((n_sites, n_sites), dtype=complex)
-        rho_def[sorted_nodes[0], sorted_nodes[0]] = 1.0
+        rho_def[first_node, first_node] = 1.0
         best_ratio_vec = rho_def.flatten(order=distance_order)
 
     if best_score_vec is None:

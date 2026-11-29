@@ -100,7 +100,7 @@ def main():
     n = np.sum(~np.isnan(osc), axis=1)
     f = np.nanmean(osc, axis=1)
     ferr = np.sqrt(np.clip(f * (1 - f), 0, None) / np.maximum(n, 1))
-    _panel(p, 100 * f, 100 * ferr, r"oscillating fraction (\%)", LINE_COLORS[1],
+    _panel(p, 100 * f, 100 * ferr, "oscillating fraction (%)", LINE_COLORS[1],
            "oscfrac_p_log.pdf", ylim=(-4, 104))
 
     # (c) |Im lambda_1| over the oscillating subensemble (needs >=2 oscillating realizations)

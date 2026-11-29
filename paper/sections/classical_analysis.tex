@@ -1,0 +1,228 @@
+\section{Classical Limit and Quantum-to-Classical Crossover}\label{sec:classical_analysis}
+
+Because the waveguide network of Sec.~2 combines coherent tight-binding hopping with local pure dephasing (Eq.~(\ref{eq:lindblad_elements})), a central question is which findings of Secs.~4--8 survive in classical incoherent transport on the same graphs and which depend on phase coherence. Answering this requires distinguishing two classical counterparts: a coherent classical waveguide array with stochastic phase noise, and an incoherent continuous-time Markov walk emerging at strong dephasing. Below we establish both limits (with derivations collected in Appendix~\ref{app:classical_derivations}), map the crossover connecting our working point $\gamma/J = 0.2$ to classical diffusion, and benchmark our three main results---the engineered disordered-network pair (Sec.~8), the regular-lattice crossing (Sec.~5), and the disordered $10\times 10$ ensemble (Sec.~7)---against classical dynamics on identical topologies.
+
+\subsection{Classical Counterparts and Structural Identities}\label{sec:classical_counterparts}
+
+Consider first a classical linear array of $N$ evanescently coupled single-mode optical waveguides~\cite{Christodoulides2003,tang2018} with normalized field amplitudes $\alpha_k(t)$ satisfying $\sum_{k=1}^N |\alpha_k(0)|^2 = 1$, where $t$ represents propagation distance. Under independent real white-noise propagation-constant fluctuations $\xi_k(t)$ in the Stratonovich sense (cf.\ the Haken--Strobl model~\cite{Haken1973}), the paraxial coupled-mode equations read
+\begin{equation}
+i\frac{d\alpha_k}{dt} = -J\sum_{m=1}^{N}\tau_{k,m}\alpha_m + \xi_k(t)\alpha_k,
+\qquad
+\overline{\xi_k(t)} = 0,
+\quad
+\overline{\xi_k(t)\xi_l(t')} = \gamma\,\delta_{k,l}\,\delta(t-t').
+\label{eq:classical_waveguide_sde}
+\end{equation}
+As proved in Appendix~\ref{app:waveguide_iso}, each noise realization conserves total optical power identically, and the ensemble-averaged spatial coherence matrix $\mathcal{C}_{k,l}(t) \equiv \overline{\alpha_k(t)\alpha_l^*(t)}$ obeys Eq.~(\ref{eq:lindblad_elements}) term-for-term for every $\gamma/J \ge 0$ and any graph $\tau$. A direct split-step Monte Carlo simulation of Eq.~(\ref{eq:classical_waveguide_sde}) over $40\,000$ realizations on a dimer at $\gamma/J = 0.2$ confirms this equivalence, matching the exact Lindblad solution within $\max|\mathcal{C} - \hat{\rho}| = 1.81\times 10^{-3}$ across $t \in [1, 5]$. In the Heisenberg picture, the normalized one-body correlation matrix $\langle\hat{a}_l^\dagger\hat{a}_k\rangle/\sum_m\langle\hat{a}_m^\dagger\hat{a}_m\rangle$ of any multi-photon bosonic state evolving under Eq.~(\ref{eq:lindblad_op}) satisfies the exact same equation. Within the single-photon subspace, all coherence effects analyzed below are therefore wave-coherent phenomena equally accessible to classical light in phase-noisy waveguide arrays~\cite{Longhi2024,Bromberg2009}, where controllable dephasing has been demonstrated on integrated photonic platforms~\cite{Biggerstaff2016,Harris2017}. Genuinely non-classical photonic Mpemba effects beyond classical wave optics require multi-photon correlations or non-classical photon statistics~\cite{Longhi2024bosonic,Bromberg2009}.
+
+By contrast, classical \emph{incoherent} particle transport cannot be obtained by setting $J = 0$ or discarding off-diagonal coherences prematurely, because doing so freezes all site populations ($\dot{\rho}_{k,k} = 0$) and destroys uniqueness of equilibrium~\cite{Whitfield2010,Bressanini2022}. Instead, in the strong-dephasing regime $\gamma \gg 2J\|\tau\|_2$ (conservatively $\gamma \gg 2J z_{\max}$, where $z_i = \sum_{j=1}^N \tau_{ij}$ is the degree of node $i$ and $z_{\max} = \max_i z_i$), initial coherences decay over a fast boundary layer $t \sim \gamma^{-1}$. Beyond this layer, off-diagonal elements become adiabatically slaved to nearest-neighbor population differences, $\rho_{k,l} \simeq (iJ/\gamma)\tau_{k,l}(P_l - P_k)$ for $k \neq l$ with $P_k \equiv \rho_{k,k}$~\cite{Haken1973,Esposito2005,Wu2012,Longhi2024}. Schur-complement reduction (Appendix~\ref{app:schur}) then yields the autonomous classical Markov walk for the population vector $\mathbf{P}^{\mathrm{cl}}(t)$ initialized at $\mathbf{P}^{\mathrm{cl}}(0) = \operatorname{diag}(\hat{\rho}(0))$:
+\begin{equation}
+\frac{d\mathbf{P}^{\mathrm{cl}}}{dt} = \mathsf{G}_{\mathrm{cl}}\mathbf{P}^{\mathrm{cl}} = -\kappa\,\mathsf{L}_G\mathbf{P}^{\mathrm{cl}},
+\qquad
+\kappa = \frac{2J^2}{\gamma},
+\qquad
+\mathsf{L}_G = Z - \tau,
+\label{eq:classical_markov}
+\end{equation}
+where $Z = \operatorname{diag}(z_1,\dots,z_N)$ is the degree matrix and $\mathsf{L}_G$ is the symmetric combinatorial graph Laplacian~\cite{fiedler1973,McGraw2008} (for broader spectral graph theory formulated primarily with the normalized Laplacian, see Ref.~\cite{Chung1997}). Because uniform hopping $J$ and uniform local dephasing $\gamma$ generate equal forward and backward edge rates $\kappa = 2J^2/\gamma$~\cite{Longhi2024,Liang2025}, the generator is strictly the combinatorial Laplacian $\mathsf{L}_G$ and preserves detailed balance with respect to the uniform equilibrium $\mathbf{P}^{(S)} = \frac{1}{N}(1,\dots,1)^\top$ even on degree-heterogeneous rewired graphs.
+
+On a connected graph, $\mathsf{L}_G$ has real eigenvalues $0 = \mu_0 < \mu_1 \le \dots \le \mu_{N-1} \le 2z_{\max}$ and real orthonormal eigenvectors $\boldsymbol{\varphi}_a$. Here $\mu_1$ is the algebraic connectivity, $\boldsymbol{\varphi}_1$ is the Fiedler vector, $t_{\mathrm{cl}} = (\kappa\mu_1)^{-1}$ is the classical relaxation timescale, and $B_{\mathrm{cl}}(a,i) = |\varphi_a(i)|^2$ is the classical local excitability of an isolated mode (replaced inside a degenerate slow sector by $B_{\mathrm{slow}}^{\mathrm{cl}}(i) = (\Pi_{\mathrm{slow}}^{\mathrm{cl}})_{ii}$). Because sending $\gamma \to \infty$ at fixed $t$ freezes transport via the quantum Zeno effect ($\kappa \to 0$), comparing trajectories across $\gamma$ requires the dimensionless diffusive slow time
+\begin{equation}
+s \equiv \kappa t = \frac{2J^2}{\gamma}t,
+\qquad
+\frac{d\mathbf{P}^{\mathrm{cl}}}{ds} = -\mathsf{L}_G\mathbf{P}^{\mathrm{cl}},
+\label{eq:slow_time}
+\end{equation}
+which is independent of both $J$ and $\gamma$. Along $\mathbf{P}^{\mathrm{cl}}(t)$, Eq.~(\ref{eq:metric}) reduces to the classical Kullback--Leibler divergence $D_{\mathrm{cl}}(\mathbf{P}^{\mathrm{cl}}) = \log N - H_{\mathrm{Sh}}(\mathbf{P}^{\mathrm{cl}})$ with Shannon entropy $H_{\mathrm{Sh}}(\mathbf{P}) = -\sum_{i=1}^N P_i\log P_i$, governed by the Markovian spectral Mpemba mechanism~\cite{Lu2017,Klich2019,Bechhoefer2021,Teza2026}. At our working point $J = 1/2$, $\gamma = 0.1$ ($\gamma/J = 0.2$), we have $2J\|\tau\|_2/\gamma \gtrsim 20 \gg 1$. Consequently, Eq.~(\ref{eq:classical_markov}) is \emph{not} an approximation at $\gamma/J = 0.2$, but serves as the exact incoherent limiting reference on the identical graph topology.
+
+Three exact structural identities of the Liouvillian $\mathcal{L} = \mathcal{L}_{\mathrm{coh}} + \mathcal{L}_D$ organize the crossover (Appendices~\ref{app:symmetry_asymptotics} and~\ref{app:entropy_fastlayer}). First, writing the vectorized matrix Eq.~(\ref{eq:L}) as $L = L_{\mathrm{coh}} + L_D$ with $L_D = -\gamma\mathcal{Q}$ and orthogonal diagonal/off-diagonal projectors $\mathcal{P}$ and $\mathcal{Q} = I_{N^2} - \mathcal{P}$, every normalized eigenmode ($\|v_k\|_2 = 1$) obeys
+\begin{equation}
+\operatorname{Re}\lambda_k = -\gamma\|\mathcal{Q}v_k\|_2^2 \in [-\gamma, 0],
+\qquad
+\frac{1}{N^2-1}\sum_{k=1}^{N^2-1}|\operatorname{Re}\lambda_k| = \frac{N}{N+1}\gamma.
+\label{eq:rate_ceiling}
+\end{equation}
+No non-stationary mode can decay faster than $\gamma$, and each decay rate equals $\gamma$ times the mode's squared coherence norm.
+
+Second, because $\tau^\top = \tau$, the matrix $L$ is complex symmetric ($L^\top = L$) yet non-normal ($LL^\dagger \neq L^\dagger L$) whenever $J,\gamma > 0$~\cite{minganti2018,gyamfi2020,Longhi2025e}. For any isolated simple eigenmode, transposing $Lv_k = \lambda_k v_k$ identifies the left eigenvector as $w_k = v_k^*$ up to a scalar, reducing the local excitability Eq.~(\ref{eq:B_k_i}) to
+\begin{equation}
+B(k, i) = K_k\,|\operatorname{Mat}(v_k)_{ii}|^2,
+\qquad
+K_k \equiv \frac{\|v_k\|_2^2 \|w_k\|_2^2}{|w_k^\dagger v_k|^2} = \frac{1}{|v_k^\top v_k|^2} \ge 1,
+\label{eq:petermann_excitability}
+\end{equation}
+where $K_k$ is the Petermann non-normality factor~\cite{Petermann1979,Wiersig2023}. For an isolated mode on an undirected graph, $B(k,i)$ is therefore proportional to $|\operatorname{Mat}(v_k)_{ii}|^2$ with a site-independent factor $K_k$ that approaches $1$ in both the unitary ($\gamma \to 0$) and classical Markov ($\gamma \to \infty$) limits and diverges at an exceptional point ($v_k^\top v_k = 0$). While $K_1$ cancels identically in the single-mode ratio of Eq.~(\ref{eq:heuristic_score}), the mode-dependent factors $K_k$ set the absolute inter-mode excitability scale across Figs.~\ref{fig:excib_maps_represent}--\ref{fig:step1}; left and right eigenvectors differ in spatial profile only inside degenerate or near-exceptional-point subspaces (via the oblique projector $\Pi_\lambda = V(V^\top V)^{-1}V^\top$) or for non-symmetric generators ($L^\top \neq L$). When $\lambda_k$ is simple and real, choosing Hermitian $\operatorname{Mat}(v_k)$ makes $c_k(|i\rangle\langle i|)$ strictly real (Appendix~\ref{app:symmetry_asymptotics}), so the phase-compatibility rule of Sec.~8.3 reduces to sign compatibility.
+
+Third, denoting complete site-basis dephasing by $\mathcal{D}_{\mathrm{diag}}(\hat{\rho}) = \operatorname{diag}(\mathbf{P})$ and the quantum relative entropy by $S_{\mathrm{rel}}(\hat{\rho}\|\hat{\eta}) = \operatorname{Tr}\{\hat{\rho}(\log\hat{\rho} - \log\hat{\eta})\}$, Eq.~(\ref{eq:metric}) decomposes identically into population and coherence terms~\cite{Baumgratz2014,vedral2002}:
+\begin{align}
+D(\hat{\rho}) &= D_{\mathrm{pop}}(\mathbf{P}) + C_{\mathrm{coh}}(\hat{\rho}), \nonumber \\
+C_{\mathrm{coh}}(\hat{\rho}) &\equiv S_{\mathrm{rel}}\bigl(\hat{\rho}\,\|\,\mathcal{D}_{\mathrm{diag}}(\hat{\rho})\bigr) = H_{\mathrm{Sh}}(\mathbf{P}) - S_{\mathrm{vN}}(\hat{\rho}) \ge 0,
+\label{eq:entropy_split}
+\end{align}
+where $D_{\mathrm{pop}}(\mathbf{P}) = \log N - H_{\mathrm{Sh}}(\mathbf{P})$ and $S_{\mathrm{vN}}(\hat{\rho}) = -\operatorname{Tr}(\hat{\rho}\log\hat{\rho})$. Along any full-rank trajectory of Eq.~(\ref{eq:lindblad_op}), Spohn's entropy-production rate~\cite{Spohn1978} obeys
+\begin{equation}
+\frac{dD(\hat{\rho})}{dt} = -\gamma\Bigl[S_{\mathrm{rel}}\bigl(\hat{\rho}\,\|\,\mathcal{D}_{\mathrm{diag}}(\hat{\rho})\bigr) + S_{\mathrm{rel}}\bigl(\mathcal{D}_{\mathrm{diag}}(\hat{\rho})\,\|\,\hat{\rho}\bigr)\Bigr] \le -\gamma\,C_{\mathrm{coh}}(\hat{\rho}) \le 0.
+\label{eq:entropy_production}
+\end{equation}
+Unlike energy-eigenbasis Davies generators where $[\mathcal{L}_{\mathrm{coh}}, \mathcal{L}_D] = 0$~\cite{Davies1974,Moroder2024}, local site dephasing satisfies $[\mathcal{L}_{\mathrm{coh}}, \mathcal{L}_D](X) = +\gamma\mathcal{L}_{\mathrm{coh}}(X) \neq 0$ for any non-uniform diagonal operator $X$. Populations and coherences therefore couple dynamically at finite $\gamma/J$: $D_{\mathrm{pop}}(\mathbf{P}(t))$ differs from the autonomous Markov curve $D_{\mathrm{cl}}(\mathbf{P}^{\mathrm{cl}}(t))$ and need not decay monotonically even though total $D(\hat{\rho}(t))$ always does.
+
+\subsection{Coherent-to-Incoherent Crossover and the Exact Dimer Benchmark}\label{sec:classical_crossover}
+
+In the opposite weak-dephasing limit ($\gamma \ll J$), we treat $L_D = -\gamma\mathcal{Q}$ as a perturbation of the normal coherent generator $L_{\mathrm{coh}}$. Let $\tau\mathbf{u}_\alpha = \theta_\alpha\mathbf{u}_\alpha$ be the adjacency eigenpairs with energies $\varepsilon_\alpha = -J\theta_\alpha$ and Bohr transition frequencies $\omega_{\alpha\beta} = J(\theta_\alpha - \theta_\beta)$. First-order degenerate perturbation theory~\cite{Kato1995,Esposito2005,Znidaric2015} yields (Appendix~\ref{app:weak_dimer})
+\begin{equation}
+\lambda = i\omega - \gamma(1 - g) + O\!\left(\frac{\gamma^2}{\delta_\omega}\right),
+\qquad
+g \in \operatorname{spec}\!\bigl(\mathsf{M}^{(\omega)}\bigr) \subseteq [0, 1],
+\label{eq:weak_dephasing_eig}
+\end{equation}
+where $\mathsf{M}^{(\omega)}_{(\alpha\beta),(\alpha'\beta')} = \sum_{i=1}^N u_\alpha(i)u_\beta(i)u_{\alpha'}(i)u_{\beta'}(i)$ is the Gram matrix on the subspace $\omega_{\alpha\beta} = \omega$ and $\delta_\omega$ is the gap to neighboring Bohr frequencies. For non-degenerate $\tau$, the $\omega = 0$ block is the symmetric doubly stochastic matrix $\mathsf{T}_{\alpha\beta} = \sum_i |u_\alpha(i)|^2 |u_\beta(i)|^2$, describing a secular Markov walk in the \emph{Hamiltonian eigenbasis} with decay rates proportional to $\gamma$ and independent of $J$. The model thus connects two dual Markov limits: dephasing-limited energy-eigenbasis relaxation ($\propto \gamma$) at $\gamma \ll J$ and transport-limited site-basis Laplacian diffusion ($\propto J^2/\gamma$) at $\gamma \gg 2J z_{\max}$. By continuity, $|\operatorname{Re}\lambda_1(\gamma)|$ attains an environment-assisted quantum transport (ENAQT) maximum between them~\cite{Plenio2008,Mohseni2008,Rebentrost2009,Caruso2009,Liang2025}; balancing the two asymptotes sets the peak scale $\gamma_{\mathrm{peak}}/J \sim \sqrt{2\mu_1/(1-g_1)}$, which is of order $J$ on our small graphs and scales as $O(1/n)$ on large $n\times n$ lattices (cf.~\cite{Znidaric2015}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{figures/fig_classical_crossover_rates}
+    \caption{slowest relaxation rate $|\operatorname{Re}\lambda_1|$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{figures/fig_classical_crossover_petermann}
+    \caption{Petermann factor $K_1$}
+\end{subfigure}
+
+\vspace{0.35em}
+
+\begin{subfigure}[t]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{figures/fig_classical_crossover_traj}
+    \caption{frozen Sec.~8 pair trajectories}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{figures/fig_classical_crossover_metrics}
+    \caption{crossing height $D(t^*)$ and $\Delta D_{\max}$}
+\end{subfigure}
+\caption{Quantum-to-classical crossover on the canonical $6\times 6$ rewired graph ($p = 0.15$, Sec.~8) and exact $N = 2$ dimer ($J = 1/2$). \textbf{(a)} Slowest rate $|\operatorname{Re}\lambda_1|$ versus $\gamma/J$: exact $6\times 6$ Liouvillian (solid blue), first-order weak-dephasing $\gamma(1-g)$ (dash-dotted green), classical Markov $\kappa\mu_1$ (dashed orange), and exact dimer $|\operatorname{Re}\lambda_+|$ (dotted gray; diamond at $\gamma_{\mathrm{EP}}/J = 4$). Vertical dotted line: working point $\gamma/J = 0.2$. \textbf{(b)} Petermann factor $K_1$ (Eq.~(\ref{eq:petermann_excitability})) for $6\times 6$ and dimer (vertical dashed line at $\gamma_{\mathrm{EP}}/J = 4$) versus the normal baseline $K = 1$ (dashed orange). \textbf{(c)} Trajectories of the frozen Sec.~8 pair (hot site $1$, cold $\{17,22,23\}$) versus $t/t_{\mathrm{rel}}$ ($t/t_{\mathrm{cl}}$ for Markov): full $D$ (blue) and $D_{\mathrm{pop}}$ (green) at $\gamma/J = 0.2$ compared with autonomous classical Markov $D_{\mathrm{cl}}$ (orange); solid curves denote the hot state, dashed curves the cold state, and dots mark crossings of $D$ and $D_{\mathrm{cl}}$. \textbf{(d)} Crossing height $D(t^*)$ (blue circles) and peak advantage $\Delta D_{\max}$ (green squares) over $\gamma/J \in [0.1, 50]$ with exact classical Markov asymptotes (dashed orange); the linear-$y$ inset resolves the $\Delta D_{\max}$ maximum at $\gamma/J = 1.5$ strictly above the dashed Markov asymptote.}
+\label{fig:classical_crossover}
+\end{figure}
+
+The $N = 2$ dimer ($\tau = \sigma_x$, $\mu_1 = 2$) displays this entire crossover in closed form~\cite{Mulken2011} (Appendix~\ref{app:weak_dimer}). Its non-stationary eigenvalues are $-\gamma$ and
+\begin{equation}
+\lambda_\pm = \frac{-\gamma \pm \sqrt{\gamma^2 - 16J^2}}{2},
+\qquad
+K_\pm(\gamma) = \begin{cases}
+\bigl[1 - (\gamma/4J)^2\bigr]^{-1}, & \gamma < 4J, \\
+\bigl[1 - (4J/\gamma)^2\bigr]^{-1}, & \gamma > 4J.
+\end{cases}
+\label{eq:dimer_eigs}
+\end{equation}
+Below $\gamma_{\mathrm{EP}} = 4J$, the modes oscillate at $\Omega = \frac{1}{2}\sqrt{16J^2 - \gamma^2}$ with decay rate $\gamma/2$. At the Liouvillian exceptional point $\gamma_{\mathrm{EP}} = 4J$, $K_\pm$ diverges~\cite{Wiersig2023,Zhang2025,Chatterjee2024} and $|\operatorname{Re}\lambda_+|$ attains its ENAQT maximum $2J$ ($1.0$ at $J = 1/2$). Above $4J$, the slow real mode decays as $\lambda_+ = -4J^2/\gamma - 16J^4/\gamma^3 + O(J^6/\gamma^5)$, recovering $-\kappa\mu_1$. On this dimer, no pair of diagonal initial states can cross in $D(\hat{\rho}(t))$ at any $\gamma, J > 0$ (either classically or in full Lindblad evolution), whereas the coherent state $|+\rangle\langle +|$ populates solely the $-\gamma$ mode and overtakes any mixed diagonal state for all $\gamma > 0$. By contrast, the open 3-site chain $P_3$ is the smallest graph admitting diagonal Mpemba crossings, where mirror symmetry yields an exact all-$\gamma$ strong diagonal crossing between the center site and any mirror-asymmetric mixture (Appendix~\ref{app:weak_dimer}).
+
+Figures~\ref{fig:classical_crossover}(a)--(b) compare the exact dimer against the canonical $6\times 6$ ($p = 0.15$) disordered network of Sec.~8 ($\mu_1 = 0.2826$, $\mu_{\max}/\mu_1 = 27.10$) over $\gamma/J \in [0.05, 50]$. At $\gamma/J = 0.2$, the network sits deeply on the dephasing-limited coherent side: $|\operatorname{Re}\lambda_1| = 0.0740$ ($t_{\mathrm{rel}} = 13.52$) lies $5.7\%$ below the first-order weak-dephasing value $\gamma(1-g) = 0.0785$, whereas $\kappa\mu_1 = 1.413$ overestimates it by a factor of $19.1$. Correspondingly, $74.0\%$ of $\|v_1\|_2^2$ lies in off-diagonal coherences and $K_1 = 1.90$. With increasing $\gamma/J$, $|\operatorname{Re}\lambda_1|$ peaks at $0.1626$ ($\gamma/J = 0.8$) and $K_1$ peaks at $2.98$ ($\gamma/J = 0.63$), before converging onto the classical asymptotes: at $\gamma/J = 50$, $|\operatorname{Re}\lambda_1|/(\kappa\mu_1) = 0.9993$ and $K_1 = 1.0009$. Measuring spatial alignment between the quantum slow-mode diagonal profile $d_i$ and the classical Fiedler profile $|\varphi_1(i)|^2$ via
+\begin{equation}
+\mathcal{O}_{\mathrm{prof}} \equiv \frac{\sum_{i=1}^N d_i\,|\varphi_1(i)|^2}{\sqrt{\sum_{i=1}^N d_i^2}\sqrt{\sum_{i=1}^N |\varphi_1(i)|^4}} \in [0, 1],
+\label{eq:O_prof}
+\end{equation}
+we find that $\mathcal{O}_{\mathrm{prof}}$ rises from $0.823$ at $\gamma/J = 0.2$ to $0.9995$ at $\gamma/J = 5$ and $1.0000$ for $\gamma/J \ge 10$. On the regular $6\times 6$ lattice (where the slowest mode at $\gamma/J = 0.2$ oscillates with $|\operatorname{Im}\lambda_1| = 0.400$), increasing $\gamma/J$ switches the slowest mode to purely real near $\gamma/J \approx 0.403$ (within $(0.402, 0.403)$). Unlike the dimer exceptional point, this transition occurs via a branch crossing in which a real mode overtakes the oscillating multiplet in $\operatorname{Re}\lambda$, rather than a single-pair coalescence.
+
+\subsection{Classical Control of the Disordered-Network Engineered Pair}\label{sec:classical_sec8}
+
+To test the disordered-network Mpemba effect of Sec.~8 without re-optimizing the states, we evolve the \emph{exact} frozen diagonal pair on the canonical $6\times 6$ ($p = 0.15$) graph---the hot state at site $1$ ($D_{\mathrm{hot}}(0) = \log 36$) and the equal cold mixture on sites $\{17, 22, 23\}$ ($D_{\mathrm{cold}}(0) = \log 12$, initial gap $\Delta D(0) = \log 3 \approx 1.099$)---across all tested $\gamma/J \in [0.1, 50]$ and in the autonomous classical Markov walk Eq.~(\ref{eq:classical_markov}). The results appear in Fig.~\ref{fig:classical_crossover}(c)--(d) and Table~\ref{tab:classical_gamma_scan}.
+
+\begin{table}[htbp]
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\caption{Quantum-to-classical crossover of the exact frozen Sec.~8 diagonal pair (hot site $1$, cold $\{17, 22, 23\}$) on the canonical $6\times 6$ ($p = 0.15$) graph ($J = 1/2$). Listed are $|\operatorname{Re}\lambda_1|$, crossing time $t^*$, normalized time $t^*/t_{\mathrm{rel}}$ ($\mu_1 s^*$ in the $\gamma$-independent Markov limit), crossing height $D(t^*)$, peak advantage $\Delta D_{\max}$, and coherence share $C_{\mathrm{coh}}/D$ at $t^*$ (hot/cold). Boldface marks the working point $\gamma/J = 0.2$ used in Secs.~4--8.}
+\label{tab:classical_gamma_scan}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+$\gamma/J$ & $|\operatorname{Re}\lambda_1|$ & $t^*$ & $t^*/t_{\mathrm{rel}}$ & $D(t^*)$ & $\Delta D_{\max}$ & $C_{\mathrm{coh}}/D$ (hot/cold) \\
+\midrule
+$0.1$ & $0.0388$ & $157.26$ & $6.095$ & $5.45\times 10^{-6}$ & $2.23\times 10^{-7}$ & $94.8\%/84.9\%$ \\
+$\mathbf{0.2}$ & $\mathbf{0.0740}$ & $\mathbf{44.65}$ & $\mathbf{3.303}$ & $\mathbf{3.57\times 10^{-3}}$ & $\mathbf{2.44\times 10^{-4}}$ & $\mathbf{89.4\%/75.8\%}$ \\
+$0.5$ & $0.1438$ & $5.47$ & $0.786$ & $0.981$ & $0.1216$ & $81.7\%/55.9\%$ \\
+$1.0$ & $0.1587$ & $4.04$ & $0.641$ & $1.148$ & $0.2595$ & $49.9\%/28.4\%$ \\
+$1.5$ & $0.1349$ & $3.85$ & $0.519$ & $1.164$ & $0.2702$ & $30.6\%/17.2\%$ \\
+$2.0$ & $0.1128$ & $3.95$ & $0.446$ & $1.164$ & $0.2528$ & $19.4\%/11.1\%$ \\
+$5.0$ & $0.0535$ & $6.52$ & $0.349$ & $1.109$ & $0.2033$ & $3.3\%/2.1\%$ \\
+$20$ & $0.0141$ & $24.20$ & $0.341$ & $1.058$ & $0.1875$ & $0.2\%/0.1\%$ \\
+$50$ & $0.00565$ & $60.29$ & $0.341$ & $1.054$ & $0.1864$ & $0.03\%/0.02\%$ \\
+\midrule
+Markov & $\kappa\mu_1$ & $s^*/\kappa$ & $0.341$ & $1.053$ & $0.1862$ & $0\%/0\%$ \\
+\botrule
+\end{tabular*}
+\end{table}
+
+The crossing persists across all tested $\gamma/J \in [0.1, 50]$ and survives intact in autonomous classical diffusion. Solving Eq.~(\ref{eq:slow_time}) gives the strictly $\gamma$-independent classical crossing slow time $s^* = 1.2050$, corresponding to $t^*_{\mathrm{cl}}/t_{\mathrm{cl}} = \mu_1 s^* = 0.3406$ (verified $\gamma$-invariant to $5.6\times 10^{-16}$), crossing height $D_{\mathrm{cl}}(t^*_{\mathrm{cl}}) = 1.053$, and peak advantage $\Delta D_{\max}^{\mathrm{cl}} = 0.1862$. Analogous classical crossings occur in the $\ell_1$ and $\ell_2$ distances at $\mu_1 s^*_{\ell_1} = 0.412$ and $\mu_1 s^*_{\ell_2} = 0.255$. By $\gamma/J = 20$, the Lindblad crossing parameters converge within $0.7\%$ of these classical Markov values (Table~\ref{tab:classical_gamma_scan} and Fig.~\ref{fig:classical_crossover}(d)). The Sec.~8 crossing thus operates via the same spectral Lu--Raz mechanism~\cite{Lu2017,Klich2019,Nava2024,Bagui2026} that governs classical graph diffusion.
+
+Relative to our working point $\gamma/J = 0.2$---where the crossing is late ($t^* = 44.65 = 3.30\,t_{\mathrm{rel}}$) and shallow ($D(t^*) = 3.57\times 10^{-3}$, $\Delta D_{\max} = 2.44\times 10^{-4}$)---classical diffusion crosses nearly ten times earlier in relaxation-time units with a peak advantage larger by almost three orders of magnitude. However, $\Delta D_{\max}$ does \emph{not} increase monotonically toward the classical limit. Instead, it attains its maximum $\Delta D_{\max} = 0.2702$ (with $D(t^*) = 1.164$) in the intermediate crossover at $\gamma/J = 1.5$, strictly exceeding the classical value $0.1862$ (Fig.~\ref{fig:classical_crossover}(d)). Two mechanisms from Sec.~\ref{sec:classical_counterparts} account for the weak-dephasing delay and this intermediate optimum. On the spectral side, the universal ceiling $|\operatorname{Re}\lambda_k| \le \gamma$ (Eq.~(\ref{eq:rate_ceiling})) compresses the fast-to-slow decay-rate ratio at $\gamma/J = 0.2$ to $\gamma/|\operatorname{Re}\lambda_1| = 1.35$, whereas the classical Laplacian spans $\mu_{\max}/\mu_1 = 27.10$. On the dynamical side, even though both initial states are diagonal, coherent hopping rapidly creates site-basis coherences that decay only at rate $\sim \gamma$. At $\gamma/J = 0.2$, the population component $D_{\mathrm{pop}}(\mathbf{P}(t))$ already crosses early at $t^*_{D_{\mathrm{pop}}} = 2.643$ ($0.196\,t_{\mathrm{rel}}$, $D_{\mathrm{pop}} = 1.067$), and the trace distance crosses at $t^*_{\mathrm{tr}} = 3.607$. By contrast, total $D(\hat{\rho}(t))$ (like the Hilbert--Schmidt distance, $t^*_{\mathrm{HS}} = 47.80$) is delayed until $t^* = 44.65$, where coherence still contributes $89.4\%$ of $D_{\mathrm{hot}}$ and $75.8\%$ of $D_{\mathrm{cold}}$. Near $\gamma/J = 1.5$, stronger dephasing removes this coherence-induced delay while the spectral gap remains near its ENAQT peak.
+
+We next compare replacing the quantum excitability map $B(1,i)$ in the Sec.~8 heuristic with the classical Fiedler profile $B_{\mathrm{cl}}(1,i) = |\varphi_1(i)|^2$~\cite{fiedler1973,Hata2017,McGraw2008}. On the canonical $6\times 6$ graph, the three brightest sites of $\boldsymbol{\varphi}_1$ coincide with the quantum cold pocket $\{17, 22, 23\}$ ($87.2\%$ of $|\varphi_1|^2$, $\mathcal{O}_{\mathrm{prof}} = 0.823$). Maximizing Eq.~(\ref{eq:heuristic_score}) on $\boldsymbol{\varphi}_1$, however, selects $M = 2$ ($\{17, 23\}$, initial gap $\log 2$) and darkest hot site $35$ rather than site $1$ (which ranks $28$th from darkest in $|\varphi_1|^2$). Directly evolving this Fiedler-selected pair $(35, \{17, 23\})$ on the canonical graph yields a substantially stronger crossing than the Sec.~8 pair in both regimes: under classical Markov diffusion it gives $\mu_1 s^* = 0.0499$ and $\Delta D_{\max}^{\mathrm{cl}} = 0.774$, and even under quantum evolution at $\gamma/J = 0.2$ it crosses at $t^* = 4.694$ with $\Delta D_{\max} = 0.0631$ (maintaining $D_{\mathrm{cold}}/D_{\mathrm{hot}} = 11.14$ at $t = 100$)---$9.5\times$ earlier and $258\times$ larger in $\Delta D_{\max}$ than $(1, \{17, 22, 23\})$. Holding the cold set fixed at $\{17, 22, 23\}$ (same initial gap $\log 3$) and swapping only the hot site from $1$ to $35$ still improves the quantum crossing to $t^* = 41.63$ and $\Delta D_{\max} = 3.34\times 10^{-4}$, despite $B(1, 35) = 6.78\times 10^{-4}$ exceeding $B(1, 1) = 6.16\times 10^{-5}$. This outcome illustrates directly the single-mode limitation noted in Sec.~8.4: under the rate ceiling $|\operatorname{Re}\lambda_k| \le 0.1$, the five slowest modes on this graph are crowded into $[-0.0875, -0.0740]$, and choosing site $1$ solely from $B(1,i)$ strongly excites the third slow mode ($|c_3(1)|^2/|c_1(1)|^2 = 257$). Across $30$ independent connected $6\times 6$ graphs at $p = 0.15$ ($\langle\mathcal{O}_{\mathrm{prof}}\rangle = 0.617 \pm 0.250$), each selector shows a modest tendency toward higher crossing incidence and larger median $\Delta D_{\max}$ in its native regime, though with wide graph-to-graph scatter. At $\gamma/J = 0.2$, $B(1,i)$ produces crossings on $27/30$ graphs versus $24/30$ for Fiedler and achieves a larger $\Delta D_{\max}$ on $20/30$ graphs (two-sided binomial $p = 0.099$; median $1.19\times 10^{-5}$ versus $1.60\times 10^{-7}$). Under classical Markov diffusion, Fiedler produces crossings on all $30/30$ graphs versus $26/30$ for $B(1,i)$ and achieves a larger $\Delta D_{\max}$ on $18/30$ graphs ($p = 0.36$; median $0.509$ versus $0.368$).
+
+\subsection{Coherence-Driven Regular-Lattice Crossing and Disordered-Ensemble Comparison}\label{sec:classical_sec5_sec7}
+
+We now benchmark the regular-lattice $(2,5)$ crossing (Sec.~5, Fig.~\ref{fig:simulation_lattice_10x10}) and the disordered $10\times 10$ rewiring sweep (Sec.~7, Figs.~\ref{fig:modes_log_scale}--\ref{fig:community_overlap}), shown in Fig.~\ref{fig:classical_coherence_ensemble}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{figures/fig_classical_reg10_decomp}
+    \caption{entropy decomposition (states 2, 4, 5)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{figures/fig_classical_reg10_fastlayer}
+    \caption{fast-layer scaling of the $(2,5)$ crossing}
+\end{subfigure}
+
+\vspace{0.35em}
+
+\begin{subfigure}[t]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{figures/fig_classical_ens10_ipr}
+    \caption{slow-mode IPR versus rewiring $p$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{figures/fig_classical_ens10_rates}
+    \caption{normalized slowest rate versus $p$}
+\end{subfigure}
+\caption{Regular-lattice coherence crossing and disordered $10\times 10$ ensemble comparison ($J = 1/2$). \textbf{(a)} Regular $10\times 10$ lattice at $\gamma/J = 0.2$: total quantum distance $D(\hat{\rho})$ (solid) and population part $D_{\mathrm{pop}}(\mathbf{P})$ (dashed) for coherent diagonal state $5$ (blue) and two-corner state $2$ (orange), alongside the quantum distance $D(\hat{\rho}_4)$ of the incoherent diagonal twin state $4$ (dotted gray). Only total $D$ crosses ($t^* = 2.094$, dot), whereas $D_{\mathrm{pop}}^{(5)}(t) < D_{\mathrm{pop}}^{(2)}(t)$ throughout. \textbf{(b)} Fast-layer scaling of pair $(2,5)$ over $\gamma/J \in [0.2, 50]$: $\gamma t^*$ (blue circles) converges to the exact pure-dephasing root $u^* \approx 0.163$ (dashed green); the log--log inset shows $s^* = \kappa t^*$ (open blue circles) following $2u^*(J/\gamma)^2 \to 0$ (dashed green). \textbf{(c)} Mean slow-mode IPR with interquartile-range (25th--75th percentile) shaded bands over the $1\,200$-graph $10\times 10$ ensemble ($40$ values of $p$, $30$ common-seed graphs each): quantum $k'=1$ at $\gamma/J = 0.2$ (blue) versus classical Fiedler $\boldsymbol{\varphi}_1$ (orange), with exact $p = 0$ regular-lattice baselines ($0.01365$ and $0.01250$) marked by triangles on the left spine. \textbf{(d)} Slowest relaxation rate normalized to $p = 10^{-4}$ on the same $1\,200$ graphs: quantum (solid blue) and classical $\kappa\mu_1$ (dashed orange, interquartile-range bands), together with first-order weak-dephasing $\gamma(1-g)$ (dash-dotted green, band omitted); the inset shows the quantum rate (mean $\pm 1\sigma$ band) and first-order curve around the peak at $p \approx 0.029$.}
+\label{fig:classical_coherence_ensemble}
+\end{figure}
+
+On the regular $10\times 10$ lattice at $\gamma/J = 0.2$, state $2$ (two opposite corners) starts at $D_2(0) = \log 50 \approx 3.912$ with $C_{\mathrm{coh},2}(0) = 0$. State $5$ (coherent main diagonal) starts farther from equilibrium at $D_5(0) = \log 100 \approx 4.605$, split equally between $D_{\mathrm{pop},5}(0) = \log 10 \approx 2.303$ and $C_{\mathrm{coh},5}(0) = \log 10 \approx 2.303$. Figure~\ref{fig:classical_coherence_ensemble}(a) applies the split Eq.~(\ref{eq:entropy_split}) alongside the quantum trajectory $D(\hat{\rho}_4(t))$ of the incoherent diagonal twin state $4$. Total $D(\hat{\rho}_5)$ overtakes $D(\hat{\rho}_2)$ at $t^* = 2.094$ ($D^* = 3.414$) and remains permanently below it at long times without recrossing ($D_2(60)/D_5(60) = 1.68$). The trace distance crosses even earlier at $t^*_{\mathrm{tr}} = 0.112$, and the Hilbert--Schmidt distance also crosses later at $t^*_{\mathrm{HS}} = 27.10$ ($D_{\mathrm{HS},2}(60)/D_{\mathrm{HS},5}(60) = 1.28$), outside the $t \in [0, 4]$ window of Fig.~\ref{fig:simulation_lattice_10x10}. In site populations alone, however, $D_{\mathrm{pop}}^{(2)}(t) - D_{\mathrm{pop}}^{(5)}(t) \ge 0.0629 > 0$ across $t \in [0, 10]$. At $\gamma/J = 0.2$, the coherence of state $5$ does not simply decay at frozen populations: coherent wave-packet spreading transfers population order ($D_{\mathrm{pop},5}$ falls from $2.303$ to $0.483$) into inter-site coherence, raising $C_{\mathrm{coh},5}(t)$ from $2.303$ to a peak of $3.132$ at $t = 0.82$ and keeping $C_{\mathrm{coh},5}(t^*) = 2.931$ at the crossing. Thus, at weak dephasing, the overtaking is driven by coherence-sustained Spohn entropy production (Eq.~(\ref{eq:entropy_production}), with $\dot{D}_5(0^+) = -\infty$ versus $\dot{D}_2(0^+) = 0$ and $C_{\mathrm{coh},2}(t^*) = 1.699$).
+
+In the autonomous classical Markov walk, removing initial coherences maps state $5$ identically onto state $4$. Direct integration over $s \in [0, 100]$ verifies that classical states $2$ and $4$ never cross ($\min_{s\in[0,100]}[D_{\mathrm{cl},2}(s) - D_{\mathrm{cl},4}(s)] = 1.39\times 10^{-17} > 0$). By mirror symmetry, both states have zero overlap with the two-fold degenerate slowest Laplacian level $\mu_{1,0} = \mu_{0,1} = 2 - 2\cos(\pi/10) \approx 0.0979$, and in the leading surviving mode $\mu_{1,1} = 2\mu_{1,0}$ their distance ratio converges to $D_{\mathrm{cl},2}(s)/D_{\mathrm{cl},4}(s) \to 4\cos^4(\pi/20) \approx 3.807 > 1$. Classical diffusion on the $10\times 10$ lattice does admit six other resolved diagonal crossings among candidates $1$--$8$ (such as $(1,2)$ and $(6,4)$), and the center site on odd-$n$ grids or the four-center mixture on even-$n$ grids is strictly dark to $\Pi_{\mathrm{slow}}^{\mathrm{cl}}$, generalizing Ref.~\cite{Longhi2024}.
+
+Scanning $\gamma/J \in [0.2, 50]$ reveals a clear timescale separation for pair $(2,5)$ (Fig.~\ref{fig:classical_coherence_ensemble}(b)). As $\gamma/J \to \infty$, the coherence-sustained mechanism crosses smoothly into fixed-population coherence decay on the fast inner layer $u = \gamma t = O(1)$, while diagonal state $2$ barely moves ($\dot{D}_2(0^+) = 0$). Consequently, $\gamma t^*$ converges to the exact inner-layer root $u^* = 0.162757\dots$ of $S_{\mathrm{vN},5}^{\mathrm{fast}}(u^*) = \log 2$ with $D(t^*) \to \log 50 \approx 3.912$ (at $\gamma/J = 50$, $\gamma t^* = 0.162749$), whereas on the diffusive scale $s^* = 2(J/\gamma)^2 u^* \to 0$ ($1.302\times 10^{-4}$ at $\gamma/J = 50$, inset). The $(2,5)$ crossing is therefore governed by the fast dephasing scale $t^* \sim \gamma^{-1}$, rather than slow diffusive spectral overtaking ($t^* \sim \gamma/(2J^2\mu_1)$). Because $[\mathcal{L}_{\mathrm{coh}}, \mathcal{L}_D] \neq 0$, we do not transfer energy-basis Davies-generator criteria~\cite{Davies1974,Moroder2024} (or trapped-ion qubit and qutrit protocols~\cite{AharonyShapira2024,Zhang2025}) verbatim; the precise conclusion is that the $(2,5)$ crossing depends essentially on site-basis coherence $C_{\mathrm{coh}}(\hat{\rho})$ and has no counterpart in either $D_{\mathrm{pop}}$ or the autonomous classical walk.
+
+We next compare the $1\,200$-graph $10\times 10$ ensemble of Sec.~7 ($40$ values of $p \in [10^{-4}, 1]$, $30$ connected realizations per $p$ generated with common random seeds $0$--$29$) against the classical Laplacian $\mathsf{L}_G$ and first-order perturbation theory Eq.~(\ref{eq:weak_dephasing_eig}) on the identical topologies. Because $3$ of the $30$ common-seed graphs already undergo a single edge rewiring at $p = 10^{-4}$ (compared with $0.54$ expected), the $p = 10^{-4}$ quantum sample mean IPR ($0.0176$) sits $28.8\%$ above the exact $p = 0$ regular-lattice value ($0.01365$, versus $0.01250$ for the classical Fiedler vector and $0.0132$ at $p = 10^{-4}$). Measured from the exact $p = 0$ regular lattice to $p = 1$, both slow-mode IPR curves grow steeply in Fig.~\ref{fig:classical_coherence_ensemble}(c): by a factor of $16.2$ (from $0.01365$ to $0.221$, or $12.6\times$ relative to $p = 10^{-4}$) in the quantum model, and by $17.9$ (from $0.01250$ to $0.223$, peaking at $0.261$ near $p \approx 0.79$, or $17.0\times$ relative to $p = 10^{-4}$) in the classical Laplacian. The maximum Louvain community overlap grows in parallel, from $0.20$ to $0.60$ quantum-mechanically and from $0.21$ to $0.75$ classically at $p = 1$. Slow-mode localization in Sec.~7.3--7.4 is therefore topological in origin, sharing the Laplacian localization mechanism on heterogeneous graphs~\cite{Hata2017,McGraw2008,farkas,blondel}. Coherent coupling at $\gamma/J = 0.2$ nevertheless enhances quantum IPR by up to $2.40\times$ over the Fiedler IPR at weak-to-moderate disorder ($0.0454$ versus $0.0189$ at $p = 0.0113$) and shifts spatial support ($\mathcal{O}_{\mathrm{prof}} = 0.672$ on the representative $p = 0.15$ graph of Fig.~\ref{fig:excib_maps_represent}).
+
+By contrast, the slowest relaxation rate behaves qualitatively differently in the two models (Fig.~\ref{fig:classical_coherence_ensemble}(d)). In classical diffusion, long-range shortcuts across the path-length crossover~\cite{watts1998} raise $\langle\kappa\mu_1\rangle$ by a factor of $3.24$, from $0.489$ at $p = 10^{-4}$ to $1.583$ at $p = 0.492$, followed by a mild $6.55\%$ decline to $1.479$ at $p = 1$. Although the exact magnitude of that high-$p$ decline reflects finite-sample scatter in our $30$-graph ensemble ($\approx 1.36\,\mathrm{SEM}$), its physical mechanism is structural. Unlike pure edge addition, Watts--Strogatz edge rewiring deletes an existing edge before adding a shortcut and can therefore reduce $\mu_1$: rewiring one leaf edge of the star $K_{1,3}$ ($\mu_1 = 1$) to form the path $P_4$ drops $\mu_1$ to $2 - \sqrt{2} \approx 0.586$, and newly formed low-degree pendants at large $p$ bound $\mu_1 \le \frac{N}{N-1}z_{\min}$. Classical diffusion displays no weak-disorder peak near $p \approx 0.03$. At $\gamma/J = 0.2$, $\langle|\operatorname{Re}\lambda_1|\rangle$ remains below $\gamma = 0.1$ and is tracked quantitatively across $p$ by first-order perturbation theory Eq.~(\ref{eq:weak_dephasing_eig}): the mean ratio is $\langle|\operatorname{Re}\lambda_1|/r^{(1)}\rangle = 0.966 \pm 0.024$ (Pearson $r = 0.962$), and the non-oscillating first-order branch matches the exact peak at $p = 0.0289$ ($|\operatorname{Re}\lambda_1|/\gamma = 0.845$ versus $0.873$). Because this peak already appears on the non-oscillating energy-eigenbasis branch governed by $\mathsf{T}_{\alpha\beta}$, it is not caused by the disappearance of oscillating modes near $p \approx 0.02$; both are coherent weak-dephasing spectral signatures absent in any symmetric Markov generator.
+
+\subsection{Summary: Classical Diffusion versus Wave-Coherent Effects}\label{sec:classical_summary}
+
+Table~\ref{tab:classical_classification} summarizes this comparison across the main phenomena analyzed in Secs.~5--8. Slow-mode spatial localization and the spectral Mpemba crossing engineered on disordered networks (Sec.~8) are topological and spectral mechanisms shared with classical graph diffusion. By contrast, the regular-lattice $(2,5)$ crossing, oscillating slow modes, Petermann non-normality, and the weak-disorder rate peak near $p \approx 0.03$ are coherent weak-dephasing effects without an incoherent Markov counterpart. Through the exact stochastic waveguide isomorphism Eq.~(\ref{eq:classical_waveguide_sde}), every single-excitation prediction in this work can be probed either with single photons or with ensemble-averaged classical light in phase-noisy waveguide arrays, delineating clearly the boundary to genuinely non-classical multi-photon Mpemba physics~\cite{Longhi2024bosonic,Bromberg2009}.
+
+\begin{table}[!htbp]
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\caption{Classification of the main phenomena from Secs.~5--8 across the classical incoherent Markov limit ($\gamma \gg 2J z_{\max}$, combinatorial Laplacian $\mathsf{L}_G$) and the single-excitation Lindblad / phase-noisy classical waveguide regime at $\gamma/J = 0.2$.}
+\label{tab:classical_classification}
+\begin{tabular}{@{}p{0.19\textwidth}p{0.24\textwidth}p{0.28\textwidth}p{0.22\textwidth}@{}}
+\toprule
+\raggedright Phenomenon & \raggedright Classical incoherent Markov ($\gamma \gg 2J z_{\max}$) & \raggedright Single-excitation Lindblad / noisy waveguides ($\gamma/J = 0.2$) & \raggedright Physical mechanism \tabularnewline
+\midrule
+\raggedright Sec.~8 frozen pair ($6\times 6, p=0.15$) & \raggedright Survives ($\mu_1 s^* = 0.341$, $D^*_{\mathrm{cl}} = 1.053$, $\Delta D_{\max}^{\mathrm{cl}} = 0.186$). & \raggedright Persists ($t^* = 44.65 = 3.30\,t_{\mathrm{rel}}$), delayed by rate ceiling and coherences; $\Delta D_{\max}$ peaks at $0.270$ ($\gamma/J = 1.5$). & \raggedright Shared Lu--Raz spectral mechanism; coherences delay crossing. \tabularnewline
+\midrule
+\raggedright Sec.~8 selection ($B(1,i)$ versus $\boldsymbol{\varphi}_1$) & \raggedright Top-3 pocket $\{17,22,23\}$ matches; Fiedler selects $(35,\{17,23\})$, crossing $30/30$ Markov graphs ($18/30$ larger $\Delta D_{\max}$, $p = 0.36$). & \raggedright Canonical Fiedler pair outperforms Sec.~8 ($t^* = 4.69$, $\Delta D_{\max} = 0.063$); on $30$ graphs $B(1,i)$ crosses $27/30$ ($20/30$ larger $\Delta D_{\max}$, $p = 0.099$). & \raggedright Shared bottleneck pocket; crowded slow modes limit single-mode selection at small $\gamma/J$. \tabularnewline
+\midrule
+\raggedright Sec.~5 regular $10\times 10$ pair $(2,5)$ & \raggedright Absent: state $5$ maps to state $4$; classical $(2,4)$ never crosses ($D_{\mathrm{cl},2}/D_{\mathrm{cl},4} \to 3.807$). & \raggedright Permanent overtaking ($t^* = 2.094$, $t^*_{\mathrm{HS}} = 27.10$), absent in $D_{\mathrm{pop}}$; $C_{\mathrm{coh},5}$ rises to $2.931$; $\gamma t^* \to 0.1628$, $s^* \to 0$. & \raggedright Coherence-sustained entropy production at small $\gamma/J$; fast-layer decay ($t \sim \gamma^{-1}$) at $\gamma/J \gg 1$. \tabularnewline
+\midrule
+\raggedright Sec.~7 localization (Figs.~\ref{fig:ipr_graphs}--\ref{fig:community_overlap}) & \raggedright Present in $\boldsymbol{\varphi}_1$: $17.9\times$ IPR rise from $p=0$ ($17.0\times$ from $10^{-4}$); overlap $0.21$ to $0.75$. & \raggedright $16.2\times$ IPR rise from $p=0$ ($12.6\times$ from $10^{-4}$); up to $2.40\times$ Fiedler at $p \approx 0.011$ ($\mathcal{O}_{\mathrm{prof}} = 0.672$). & \raggedright Topological~\cite{Hata2017}, shifted quantitatively by coherent hybridization. \tabularnewline
+\midrule
+\raggedright Sec.~7 rate peak ($p \approx 0.03$, Fig.~\ref{fig:modes_log_scale}(a)) & \raggedright Absent: $\langle\kappa\mu_1\rangle$ rises $3.24\times$ to $p \approx 0.49$, dips $6.55\%$ to $p = 1$. & \raggedright Present on non-oscillating branch ($p = 0.029$), matched by 1st-order $\gamma(1-g)$ ($r = 0.962$). & \raggedright Weak-dephasing energy-basis relaxation ($\mathsf{T}_{\alpha\beta}$); no Markov analog. \tabularnewline
+\midrule
+\raggedright Oscillating modes, EPs, $K_k > 1$ & \raggedright Absent: symmetric $\mathsf{G}_{\mathrm{cl}} = -\kappa\mathsf{L}_G$ (real spectrum, $K_k \equiv 1$). & \raggedright Present at finite $\gamma/J$ ($K_1 = 1.90$ on $6\times 6$; dimer EP at $\gamma_{\mathrm{EP}} = 4J$). & \raggedright Wave-coherent non-normal dynamics; absent in both limits. \tabularnewline
+\botrule
+\end{tabular}
+\end{table}
+\clearpage
