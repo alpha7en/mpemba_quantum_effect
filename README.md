@@ -1,5 +1,6 @@
 # Quantum Mpemba Effect in Disordered Lattices
 
+[![DOI](https://zenodo.org/badge/1191862213.svg)](https://doi.org/10.5281/zenodo.24721919)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Tests](https://img.shields.io/badge/tests-pytest-green.svg)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -98,7 +99,9 @@ python scripts/verify_classical_sympy.py
 
 ## Citation
 
-Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json). Please cite the accompanying article:
+For the software and precomputed datasets, cite `mpemba_quantum_effect` 1.0.0 (2026), [doi:10.5281/zenodo.24721920](https://doi.org/10.5281/zenodo.24721920) (version 1.0.0) or [doi:10.5281/zenodo.24721919](https://doi.org/10.5281/zenodo.24721919) (all versions). Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json).
+
+Please cite the accompanying article:
 
 ```bibtex
 @article{Chuklanov2026Mpemba,

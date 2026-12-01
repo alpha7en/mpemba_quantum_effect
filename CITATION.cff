@@ -2,8 +2,16 @@ cff-version: 1.2.0
 message: "If you use this software, symbolic verification scripts, or datasets, please cite both the software archive and the accompanying paper as below."
 title: "mpemba_quantum_effect: dissipative single-photon dynamics, quantum Mpemba effect, and classical-limit analysis on disordered lattices"
 version: 1.0.0
+doi: 10.5281/zenodo.24721919
 repository-code: "https://github.com/alpha7en/mpemba_quantum_effect"
-date-released: 2026-11-29
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24721919
+    description: "All versions"
+  - type: doi
+    value: 10.5281/zenodo.24721920
+    description: "Version 1.0.0"
+date-released: 2026-12-01
 license: MIT
 authors:
   - family-names: Chuklanov
